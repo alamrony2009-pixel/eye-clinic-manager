@@ -1,0 +1,319 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#315b50">
+<title>عيادتي | Eye Clinic Manager</title>
+<style>
+:root{--green:#315b50;--light:#edf4f0;--bg:#f6f8f7;--text:#263a34}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+header{background:var(--green);color:white;padding:22px 5%;display:flex;justify-content:space-between;align-items:center}
+header h2{margin:0;font-size:21px}
+header small{opacity:.8}
+main{max-width:1000px;margin:25px auto;padding:0 15px}
+.card{background:white;border-radius:13px;padding:22px;margin-bottom:18px;box-shadow:0 2px 12px #00000009}
+h3{margin:0 0 18px;color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+label{display:block;font-size:14px;font-weight:bold;margin-bottom:7px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #dce4df;border-radius:8px;font-size:15px;background:white;color:var(--text)}
+textarea{min-height:85px;resize:vertical}
+.field{margin-bottom:15px}
+.full{grid-column:1/-1}
+.choice{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.choice label{background:var(--light);padding:12px;border-radius:8px;cursor:pointer}
+.choice input{width:auto}
+button{border:0;border-radius:9px;padding:14px 22px;background:var(--green);color:white;font-size:16px;cursor:pointer}
+button.secondary{background:#e8efeb;color:var(--green)}
+.hidden{display:none}
+.note{font-size:12px;color:#77847e}
+#result{margin-top:15px;padding:12px;background:var(--light);border-radius:8px;display:none}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.full{grid-column:auto}header{padding:18px}.card{padding:17px}}
+</style>
+</head>
+<body>
+<header>
+ <div>
+  <h2>عيادتي</h2>
+  <small>Eye Clinic Manager</small>
+ </div>
+ <span>نظام إدارة عيادة العيون</span>
+</header>
+
+<main>
+ <section class="card">
+  <h3>زيارة جديدة</h3>
+  <p>اختر طريقة تسجيل المريض:</p>
+  <div class="choice">
+   <label><input type="radio" name="patientType" value="new" checked> مريض جديد</label>
+   <label><input type="radio" name="patientType" value="existing"> مريض موجود</label>
+  </div>
+
+  <div id="searchArea" class="field hidden">
+   <label>البحث عن المريض بالاسم أو رقم الكود</label>
+   <input id="patientSearch" placeholder="اكتب اسم المريض أو Patient ID">
+   <div id="searchResults"></div>
+  </div>
+ </section>
+
+ <form id="visitForm">
+  <section class="card">
+   <h3>1. بيانات المريض</h3>
+   <div class="grid">
+    <div class="field">
+     <label>اسم المريض *</label>
+     <input id="patientName" required>
+    </div>
+    <div class="field">
+     <label>العمر</label>
+     <input id="age" type="number" min="0">
+    </div>
+    <div class="field">
+     <label>الجنس</label>
+     <select id="gender">
+      <option value="">اختر</option>
+      <option>ذكر</option><option>أنثى</option>
+     </select>
+    </div>
+    <div class="field">
+     <label>رقم الهاتف</label>
+     <input id="phone" type="tel">
+    </div>
+   </div>
+   <p class="note">Patient ID يُنشأ تلقائياً للمريض الجديد عند الحفظ.</p>
+  </section>
+
+  <section class="card">
+   <h3>2. بيانات الزيارة</h3>
+   <div class="grid">
+    <div class="field">
+     <label>تاريخ الزيارة *</label>
+     <input id="visitDate" type="date" required>
+    </div>
+    <div class="field">
+     <label>مكان الفحص *</label>
+     <select id="location" required>
+      <option value="">اختر المكان</option>
+      <option>عيادة ليتوريا</option>
+      <option>القسم</option>
+      <option>OPD</option>
+     </select>
+    </div>
+    <div class="field hidden" id="litoriaField">
+     <label>كود ليتوريا (إدخال يدوي لكل حالة)</label>
+     <input id="litoriaCode" inputmode="numeric" placeholder="أدخل الرقم">
+    </div>
+    <div class="field">
+     <label>الشكوى الرئيسية</label>
+     <input id="complaint">
+    </div>
+    <div class="field full">
+     <label>History of Present Illness</label>
+     <textarea id="history"></textarea>
+    </div>
+   </div>
+  </section>
+
+  <section class="card">
+   <h3>3. فحص العين</h3>
+   <div class="grid">
+    <div class="field">
+     <label>Visual Acuity OD</label>
+     <input id="vaOD" placeholder="مثلاً 6/6">
+    </div>
+    <div class="field">
+     <label>Visual Acuity OS</label>
+     <input id="vaOS" placeholder="مثلاً 6/9">
+    </div>
+    <div class="field">
+     <label>IOP OD</label>
+     <input id="iopOD" placeholder="mmHg">
+    </div>
+    <div class="field">
+     <label>IOP OS</label>
+     <input id="iopOS" placeholder="mmHg">
+    </div>
+    <div class="field full">
+     <label>Anterior Segment</label>
+     <textarea id="anterior"></textarea>
+    </div>
+    <div class="field full">
+     <label>Posterior Segment</label>
+     <textarea id="posterior"></textarea>
+    </div>
+   </div>
+  </section>
+
+  <section class="card">
+   <h3>4. التشخيص والخطة العلاجية</h3>
+   <div class="field">
+    <label>Diagnosis</label>
+    <textarea id="diagnosis"></textarea>
+   </div>
+   <div class="field">
+    <label>Investigations / التحاليل المطلوبة</label>
+    <textarea id="investigations"></textarea>
+   </div>
+   <div class="field">
+    <label>Treatment & Plan</label>
+    <textarea id="plan"></textarea>
+   </div>
+  </section>
+
+  <section class="card">
+   <h3>5. المرفقات والمراجعة</h3>
+   <div class="grid">
+    <div class="field full">
+     <label>صور التحاليل والتقارير</label>
+     <input type="file" id="attachments" accept="image/*,.pdf" multiple>
+     <p class="note">سيتم إعداد حفظ المرفقات محلياً ومزامنتها بشكل آمن في مرحلة لاحقة.</p>
+    </div>
+    <div class="field">
+     <label>موعد المراجعة القادمة</label>
+     <input id="reviewDate" type="date">
+    </div>
+    <div class="field">
+     <label>مكان المراجعة</label>
+     <select id="reviewLocation">
+      <option value="">اختر</option>
+      <option>عيادة ليتوريا</option>
+      <option>القسم</option>
+      <option>OPD</option>
+     </select>
+    </div>
+    <div class="field full">
+     <label>سبب المراجعة</label>
+     <textarea id="reviewReason"></textarea>
+    </div>
+   </div>
+  </section>
+
+  <section class="card">
+   <button type="submit">حفظ الحالة والزيارة</button>
+   <div id="result"></div>
+  </section>
+ </form>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const today=new Date().toISOString().slice(0,10);
+$("visitDate").value=today;
+
+function records(){
+ try{return JSON.parse(localStorage.getItem("eyeClinicDemo")||"[]")}
+ catch{return []}
+}
+function saveRecords(data){
+ localStorage.setItem("eyeClinicDemo",JSON.stringify(data));
+}
+function selectedType(){
+ return document.querySelector('input[name="patientType"]:checked').value;
+}
+let selectedPatient=null;
+
+document.querySelectorAll('input[name="patientType"]').forEach(el=>{
+ el.addEventListener("change",()=>{
+  const existing=selectedType()==="existing";
+  $("searchArea").classList.toggle("hidden",!existing);
+  selectedPatient=null;
+  $("patientName").readOnly=false;
+  $("patientName").value="";
+  if(!existing){
+   $("patientSearch").value="";
+   $("searchResults").innerHTML="";
+  }
+ });
+});
+
+$("location").addEventListener("change",()=>{
+ const show=$("location").value==="عيادة ليتوريا";
+ $("litoriaField").classList.toggle("hidden",!show);
+ $("litoriaCode").required=show;
+ if(!show)$("litoriaCode").value="";
+});
+
+$("patientSearch").addEventListener("input",()=>{
+ const q=$("patientSearch").value.trim().toLowerCase();
+ const found=records().filter(p=>
+  p.name.toLowerCase().includes(q)||p.id.toLowerCase().includes(q)
+ );
+ $("searchResults").innerHTML="";
+ found.forEach(p=>{
+  const b=document.createElement("button");
+  b.type="button";b.className="secondary";
+  b.style.margin="5px";
+  b.textContent=p.name+" — "+p.id;
+  b.onclick=()=>{
+   selectedPatient=p;
+   $("patientName").value=p.name;
+   $("patientName").readOnly=true;
+   $("age").value=p.age||"";
+   $("gender").value=p.gender||"";
+   $("phone").value=p.phone||"";
+   $("searchResults").innerHTML="تم اختيار المريض: "+p.id;
+  };
+  $("searchResults").appendChild(b);
+ });
+});
+
+$("visitForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const data=records();
+ let patient=selectedPatient;
+
+ if(selectedType()==="existing"&&!patient){
+  alert("يرجى البحث واختيار مريض موجود أولاً.");
+  return;
+ }
+
+ if(!patient){
+  patient={
+   id:"EC-"+Math.random().toString(36).slice(2,8).toUpperCase(),
+   name:$("patientName").value.trim(),
+   age:$("age").value,
+   gender:$("gender").value,
+   phone:$("phone").value,
+   visits:[]
+  };
+  data.push(patient);
+ }else{
+  patient=data.find(p=>p.id===selectedPatient.id);
+ }
+
+ const visit={
+  date:$("visitDate").value,
+  location:$("location").value,
+  litoriaCode:$("litoriaCode").value,
+  complaint:$("complaint").value,
+  history:$("history").value,
+  vaOD:$("vaOD").value,vaOS:$("vaOS").value,
+  iopOD:$("iopOD").value,iopOS:$("iopOS").value,
+  anterior:$("anterior").value,
+  posterior:$("posterior").value,
+  diagnosis:$("diagnosis").value,
+  investigations:$("investigations").value,
+  plan:$("plan").value,
+  reviewDate:$("reviewDate").value,
+  reviewLocation:$("reviewLocation").value,
+  reviewReason:$("reviewReason").value
+ };
+ patient.visits.push(visit);
+ saveRecords(data);
+
+ $("result").style.display="block";
+ $("result").textContent="تم حفظ النموذج التجريبي. Patient ID: "+patient.id+
+ " | عدد الزيارات: "+patient.visits.length;
+ $("visitForm").reset();
+ $("visitDate").value=today;
+ selectedPatient=null;
+ $("patientName").readOnly=false;
+ $("litoriaField").classList.add("hidden");
+ $("searchArea").classList.add("hidden");
+ document.querySelector('input[value="new"]').checked=true;
+});
+</script>
+</body>
+</html>
