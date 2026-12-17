@@ -1,430 +1,145 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#315b50">
-<title>عيادتي | Eye Clinic Manager</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#315b50"><title>عيادتي | Eye Clinic Manager</title>
 <style>
-:root{--green:#315b50;--light:#edf4f0;--bg:#f6f8f7;--text:#263a34;--danger:#a83232}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
-header{background:var(--green);color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-header h2{margin:0;font-size:21px}header small{opacity:.8}
-main{max-width:1000px;margin:25px auto;padding:0 15px}
-.card{background:white;border-radius:13px;padding:22px;margin-bottom:18px;box-shadow:0 2px 12px #00000009}
-h3{margin:0 0 18px;color:var(--green)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
-label{display:block;font-size:14px;font-weight:bold;margin-bottom:7px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #dce4df;border-radius:8px;font-size:15px;background:white;color:var(--text)}
-textarea{min-height:85px;resize:vertical}.field{margin-bottom:15px}.full{grid-column:1/-1}
-.choice{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:15px}
-.choice label{background:var(--light);padding:12px;border-radius:8px;cursor:pointer}
-.choice input{width:auto}
-button{border:0;border-radius:9px;padding:12px 18px;background:var(--green);color:white;font-size:15px;cursor:pointer;margin:3px}
-button.secondary{background:#e8efeb;color:var(--green)}
-button.danger{background:var(--danger);color:white}
-button:disabled{opacity:.5;cursor:not-allowed}
-.hidden{display:none!important}.note{font-size:12px;color:#77847e}
-#result,.message{margin-top:15px;padding:12px;background:var(--light);border-radius:8px;white-space:pre-wrap}
-.patient-row{padding:12px;border:1px solid #e1e9e4;border-radius:9px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.status{font-size:12px;background:#e8efeb;padding:6px 9px;border-radius:20px}
-@media(max-width:600px){.grid{grid-template-columns:1fr}.full{grid-column:auto}header{padding:16px}.card{padding:17px}.patient-row{align-items:flex-start}}
+:root{--g:#315b50;--bg:#f5f8f6;--light:#edf4f0;--txt:#263a34;--red:#a83232}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--txt)}
+header{background:var(--g);color:white;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+main{max-width:1100px;margin:22px auto;padding:0 14px}.card{background:white;border-radius:13px;padding:18px;margin-bottom:16px;box-shadow:0 2px 12px #00000009}
+h2,h3{color:var(--g);margin:0 0 15px}header h2{color:white;margin:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{margin-bottom:12px}.full{grid-column:1/-1}label{display:block;font-weight:bold;font-size:14px;margin-bottom:6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #dce4df;border-radius:8px;background:white;color:var(--txt);font:inherit}
+textarea{min-height:75px}button{border:0;border-radius:8px;padding:11px 16px;background:var(--g);color:white;font:inherit;cursor:pointer;margin:3px}
+button.alt{background:#e8efeb;color:var(--g)}button.red{background:var(--red)}button:disabled{opacity:.5}
+.hidden{display:none!important}.muted{font-size:12px;color:#718078}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.item{padding:12px;border:1px solid #e1e9e4;border-radius:9px;margin:8px 0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#msg,.msg{white-space:pre-wrap;padding:10px;background:var(--light);border-radius:8px;margin-top:10px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs button.active{background:#203e35}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.card{padding:14px}}
 </style>
 </head>
 <body>
-<header>
- <div><h2>عيادتي</h2><small>Eye Clinic Manager</small></div>
- <div class="top-actions"><span id="userLabel" class="status">غير مسجل الدخول</span><button id="logoutBtn" class="secondary hidden" type="button">تسجيل الخروج</button></div>
-</header>
+<header><div><h2>عيادتي</h2><small>Eye Clinic Manager</small></div><div class="row"><span id="who">غير مسجل الدخول</span><button id="logout" class="alt hidden">خروج</button></div></header>
 <main>
- <section id="loginCard" class="card">
-  <h3>تسجيل الدخول</h3>
-  <form id="loginForm">
-   <div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required></div>
-   <div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required></div>
-   <button type="submit">دخول</button>
-   <div id="loginMessage" class="message" aria-live="polite"></div>
-  </form>
- </section>
-
- <section id="appArea" class="hidden">
-  <section class="card">
-   <h3>إدارة ملفات المرضى</h3>
-   <div class="grid">
-    <div class="field"><label for="listSearch">البحث بالاسم أو Patient ID</label><input id="listSearch" placeholder="اكتب اسم المريض أو رقمه"></div>
-    <div class="field"><label for="listMode">عرض الملفات</label><select id="listMode"><option value="active">المرضى النشطون</option><option value="archived">المرضى المؤرشفون</option></select></div>
-   </div>
-   <div id="patientsList"></div>
-   <button type="button" class="secondary" id="refreshBtn">تحديث القائمة</button>
-   <button type="button" class="secondary hidden" id="migrateBtn">استيراد السجلات التجريبية من هذا الجهاز</button>
-   <p class="note">الاستيراد لا يحذف النسخة المحلية. راجع السجلات قبل استخدامه لتجنب التكرار.</p>
-  </section>
-
-  <section class="card">
-   <h3>زيارة جديدة</h3>
-   <p>اختر طريقة تسجيل المريض:</p>
-   <div class="choice">
-    <label><input type="radio" name="patientType" value="new" checked> مريض جديد</label>
-    <label><input type="radio" name="patientType" value="existing"> مريض موجود</label>
-   </div>
-   <div id="searchArea" class="field hidden">
-    <label>البحث عن المريض بالاسم أو رقم الكود</label>
-    <input id="patientSearch" placeholder="اكتب اسم المريض أو Patient ID">
-    <div id="searchResults"></div>
-   </div>
-  </section>
-
-  <form id="visitForm">
-   <section class="card">
-    <h3>1. بيانات المريض</h3>
-    <div class="grid">
-     <div class="field"><label>اسم المريض *</label><input id="patientName" required></div>
-     <div class="field"><label>العمر</label><input id="age" type="number" min="0"></div>
-     <div class="field"><label>الجنس</label><select id="gender"><option value="">اختر</option><option>ذكر</option><option>أنثى</option></select></div>
-     <div class="field"><label>رقم الهاتف</label><input id="phone" type="tel"></div>
-    </div>
-    <p class="note">Patient ID يُنشأ تلقائياً عند إنشاء ملف المريض ويظل ثابتاً.</p>
-    <div id="selectedPatientInfo" class="note"></div>
-   </section>
-   <section class="card">
-    <h3>2. بيانات الزيارة</h3>
-    <div class="grid">
-     <div class="field"><label>تاريخ الزيارة *</label><input id="visitDate" type="date" required></div>
-     <div class="field"><label>مكان الفحص *</label><select id="location" required><option value="">اختر المكان</option><option>عيادة ليتوريا</option><option>القسم</option><option>OPD</option></select></div>
-     <div class="field hidden" id="litoriaField"><label>كود ليتوريا (إدخال يدوي لكل حالة)</label><input id="litoriaCode" inputmode="numeric" placeholder="أدخل الرقم"></div>
-     <div class="field"><label>الشكوى الرئيسية</label><input id="complaint"></div>
-     <div class="field full"><label>History of Present Illness</label><textarea id="history"></textarea></div>
-    </div>
-   </section>
-   <section class="card">
-    <h3>3. فحص العين</h3>
-    <div class="grid">
-     <div class="field"><label>Visual Acuity OD</label><input id="vaOD" placeholder="مثلاً 6/6"></div>
-     <div class="field"><label>Visual Acuity OS</label><input id="vaOS" placeholder="مثلاً 6/9"></div>
-     <div class="field"><label>IOP OD</label><input id="iopOD" placeholder="mmHg"></div>
-     <div class="field"><label>IOP OS</label><input id="iopOS" placeholder="mmHg"></div>
-     <div class="field full"><label>Anterior Segment</label><textarea id="anterior"></textarea></div>
-     <div class="field full"><label>Posterior Segment</label><textarea id="posterior"></textarea></div>
-    </div>
-   </section>
-   <section class="card">
-    <h3>4. التشخيص والخطة العلاجية</h3>
-    <div class="field"><label>Diagnosis</label><textarea id="diagnosis"></textarea></div>
-    <div class="field"><label>Investigations / التحاليل المطلوبة</label><textarea id="investigations"></textarea></div>
-    <div class="field"><label>Treatment & Plan</label><textarea id="plan"></textarea></div>
-   </section>
-   <section class="card">
-    <h3>5. المرفقات والمراجعة</h3>
-    <div class="grid">
-     <div class="field full"><label>صور التحاليل والتقارير</label><input type="file" id="attachments" accept="image/*,.pdf" multiple><p class="note">رفع المرفقات إلى تخزين سحابي غير مفعّل في هذه النسخة؛ لا تعتبر الملفات المختارة محفوظة.</p></div>
-     <div class="field"><label>موعد المراجعة القادمة</label><input id="reviewDate" type="date"></div>
-     <div class="field"><label>مكان المراجعة</label><select id="reviewLocation"><option value="">اختر</option><option>عيادة ليتوريا</option><option>القسم</option><option>OPD</option></select></div>
-     <div class="field full"><label>سبب المراجعة</label><textarea id="reviewReason"></textarea></div>
-    </div>
-   </section>
-   <section class="card">
-    <button type="submit">حفظ الحالة والزيارة</button>
-    <button type="button" class="secondary" id="clearFormBtn">تفريغ النموذج</button>
-    <div id="result" class="hidden" aria-live="polite"></div>
-   </section>
-  </form>
- </section>
-</main>
-
+<section id="login" class="card"><h3>تسجيل الدخول</h3><form id="loginForm">
+<div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" required autocomplete="username"></div>
+<div class="field"><label>كلمة المرور</label><input id="password" type="password" required autocomplete="current-password"></div>
+<button>دخول</button><div id="loginMsg" class="msg"></div></form></section>
+<section id="app" class="hidden">
+<div class="tabs">
+<button data-tab="patients" class="active">المرضى</button><button data-tab="visit">زيارة جديدة</button><button data-tab="appointments">المراجعات</button><button data-tab="backup">النسخ الاحتياطي</button>
+</div>
+<section id="patients" class="card panel"><h3>ملفات المرضى</h3>
+<div class="grid"><div class="field"><label>بحث بالاسم أو Patient ID</label><input id="search" placeholder="ابحث..."></div>
+<div class="field"><label>عرض الملفات</label><select id="filter"><option value="active">النشطون</option><option value="archived">المؤرشفون</option></select></div></div>
+<div id="patientList"></div><button id="reload" class="alt">تحديث</button>
+</section>
+<section id="visit" class="panel hidden">
+<form id="visitForm">
+<div class="card"><h3 id="formTitle">بيانات المريض والزيارة</h3>
+<div class="grid">
+<div class="field"><label>نوع التسجيل</label><select id="patientMode"><option value="new">مريض جديد</option><option value="existing">مريض موجود</option></select></div>
+<div class="field"><label>اختيار مريض موجود</label><select id="patientSelect"><option value="">اختر مريضاً</option></select></div>
+<div class="field"><label>اسم المريض *</label><input id="name" required></div><div class="field"><label>العمر</label><input id="age" type="number" min="0"></div>
+<div class="field"><label>الجنس</label><select id="gender"><option value="">اختر</option><option>ذكر</option><option>أنثى</option></select></div><div class="field"><label>الهاتف</label><input id="phone" type="tel"></div>
+<div class="field"><label>تاريخ الزيارة *</label><input id="date" type="date" required></div>
+<div class="field"><label>مكان الفحص *</label><select id="location" required><option value="">اختر</option><option>عيادة ليتوريا</option><option>القسم</option><option>OPD</option></select></div>
+<div class="field hidden" id="litField"><label>كود ليتوريا</label><input id="litCode"></div>
+<div class="field"><label>الشكوى الرئيسية</label><input id="complaint"></div>
+<div class="field full"><label>History of Present Illness</label><textarea id="history"></textarea></div>
+<div class="field"><label>Visual Acuity OD</label><input id="vaOD"></div><div class="field"><label>Visual Acuity OS</label><input id="vaOS"></div>
+<div class="field"><label>IOP OD</label><input id="iopOD"></div><div class="field"><label>IOP OS</label><input id="iopOS"></div>
+<div class="field full"><label>Anterior Segment</label><textarea id="anterior"></textarea></div><div class="field full"><label>Posterior Segment</label><textarea id="posterior"></textarea></div>
+<div class="field full"><label>Diagnosis</label><textarea id="diagnosis"></textarea></div><div class="field full"><label>Investigations</label><textarea id="investigations"></textarea></div><div class="field full"><label>Treatment & Plan</label><textarea id="plan"></textarea></div>
+<div class="field"><label>موعد المراجعة</label><input id="reviewDate" type="date"></div><div class="field"><label>مكان المراجعة</label><select id="reviewLocation"><option value="">اختر</option><option>عيادة ليتوريا</option><option>القسم</option><option>OPD</option></select></div>
+<div class="field full"><label>سبب المراجعة</label><textarea id="reviewReason"></textarea></div>
+<div class="field full"><label>مرفقات الزيارة (تحفظ على هذا الجهاز فقط)</label><input id="files" type="file" multiple accept="image/*,.pdf"><div class="muted">المرفقات محلية ولا تنتقل تلقائياً بين الأجهزة. احتفظ بنسخة احتياطية من هذا الجهاز.</div></div>
+</div><div class="row"><button id="saveVisit">حفظ الزيارة</button><button type="button" class="alt" id="cancelEdit">إلغاء/تفريغ</button></div><div id="formMsg" class="msg hidden"></div>
+</div></form>
+<div class="card"><h3>سجل الزيارات</h3><div id="visitHistory" class="muted">اختر مريضاً لعرض زياراته.</div></div>
+</section>
+<section id="appointments" class="card panel hidden"><h3>مواعيد المراجعة القادمة</h3><div id="appointmentList"></div></section>
+<section id="backup" class="card panel hidden"><h3>النسخ الاحتياطي</h3><p>يصدر هذا الملف بيانات المرضى والزيارات والمرفقات المحلية لهذا المتصفح. خزّنه في مكان آمن ومشفّر.</p>
+<button id="exportBtn">تصدير نسخة احتياطية JSON</button><div class="field"><label>استعادة نسخة احتياطية JSON</label><input id="importFile" type="file" accept="application/json"></div><button id="importBtn">استعادة البيانات</button>
+<p class="muted">لا ترفع النسخ الاحتياطية إلى جهاز أو حساب غير مصرح به. الاستعادة تدمج السجلات حسب Patient ID ولا تحذف سجلات السحابة.</p><div id="backupMsg" class="msg hidden"></div></section>
+</section></main>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, getDocs, getDoc, setDoc, updateDoc, deleteDoc, addDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyA8LMaxyIHuHbjWdjAziLmLc04xtK-eVJQ",
-  authDomain: "eye-clinic-manager.firebaseapp.com",
-  projectId: "eye-clinic-manager",
-  storageBucket: "eye-clinic-manager.firebasestorage.app",
-  messagingSenderId: "218258821774",
-  appId: "1:218258821774:web:89ced0f33ddaa88ffdafdf"
-};
-
-// الأدوار محددة هنا للعرض فقط؛ قواعد Firestore هي الحماية الفعلية.
-const ROLE_BY_UID = {
-  "CTg0pl2AgZSCZho3BcpEtpCkAyz2": "assistant",
-  "JEaLDOA7bfa2lTgPNaeKrAQy07j1": "doctor"
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const $ = id => document.getElementById(id);
-const today = new Date().toISOString().slice(0,10);
-$("visitDate").value = today;
-
-let currentUser = null;
-let currentRole = null;
-let patientsCache = [];
-let selectedPatient = null;
-
-function showMessage(id, message, isError=false) {
-  const el = $(id);
-  el.textContent = message;
-  el.style.color = isError ? "#a83232" : "#315b50";
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,collection,doc,getDocs,setDoc,deleteDoc,addDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyA8LMaxyIHuHbjWdjAziLmLc04xtK-eVJQ",authDomain:"eye-clinic-manager.firebaseapp.com",projectId:"eye-clinic-manager",storageBucket:"eye-clinic-manager.firebasestorage.app",messagingSenderId:"218258821774",appId:"1:218258821774:web:89ced0f33ddaa88ffdafdf"};
+const ROLE={"CTg0pl2AgZSCZho3BcpEtpCkAyz2":"assistant","JEaLDOA7bfa2lTgPNaeKrAQy07j1":"doctor"};
+const appFirebase=initializeApp(firebaseConfig),auth=getAuth(appFirebase),db=getFirestore(appFirebase);
+const $=id=>document.getElementById(id),today=()=>new Date().toISOString().slice(0,10);
+let user=null,role=null,patients=[],editingVisit=null,activePatient=null,dbReady=false;
+const DB_NAME="eyeClinicManagerLocal",STORE="patients";
+function localDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:"patientCode"});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function allLocal(){const d=await localDB();return new Promise((res,rej)=>{const r=d.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error)})}
+async function putLocal(p){const d=await localDB();return new Promise((res,rej)=>{const r=d.transaction(STORE,"readwrite").objectStore(STORE).put(p);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+async function delLocal(id){const d=await localDB();return new Promise((res,rej)=>{const r=d.transaction(STORE,"readwrite").objectStore(STORE).delete(id);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function uid(){return crypto.randomUUID()}
+function msg(id,s,error=false){$(id).textContent=s;$(id).style.color=error?"#a83232":"#315b50";$(id).classList.remove("hidden")}
+function audit(action,pid,details={}){return addDoc(collection(db,"auditLogs"),{action,patientId:pid,details,actorUid:user.uid,actorEmail:user.email||"",actorRole:role,createdAt:serverTimestamp()})}
+function patientDoc(p){const x={...p};delete x._pending;delete x._localOnly;delete x.firestoreId;x.visits=(x.visits||[]).map(v=>{const y={...v};delete y.attachments;return y});return x}
+async function syncNow(){
+ if(!user||!navigator.onLine)return;
+ const locals=await allLocal();
+ for(const p of locals){if(p._pending){await setDoc(doc(db,"patients",p.firestoreId||p.patientCode),patientDoc(p));p._pending=false;await putLocal(p)}}
+ const snap=await getDocs(collection(db,"patients"));
+ const cloud=snap.docs.map(x=>({...x.data(),firestoreId:x.id,patientCode:x.data().patientCode||x.id,_pending:false}));
+ for(const cp of cloud){const lp=locals.find(x=>x.patientCode===cp.patientCode);if(!lp||!lp._pending){if(lp){cp.visits=(cp.visits||[]).map(v=>({...v,attachments:(lp.visits||[]).find(z=>z.visitId===v.visitId)?.attachments||[]}));}await putLocal(cp)}}
+ patients=await allLocal();renderAll();
 }
-function localRecords() {
-  try { return JSON.parse(localStorage.getItem("eyeClinicDemo") || "[]"); }
-  catch { return []; }
+async function refresh(){patients=await allLocal();renderAll();if(navigator.onLine)try{await syncNow()}catch(e){console.warn("Sync deferred",e)}}
+function renderPatients(){
+ const q=$("search").value.trim().toLowerCase(),arch=$("filter").value==="archived";
+ const list=patients.filter(p=>(p.archived===true)===arch&&(!q||`${p.name} ${p.patientCode}`.toLowerCase().includes(q)));
+ $("patientList").innerHTML="";
+ if(!list.length){$("patientList").textContent="لا توجد ملفات مطابقة.";return}
+ list.sort((a,b)=>(a.name||"").localeCompare(b.name||"","ar"));
+ for(const p of list){const el=document.createElement("div");el.className="item";const info=document.createElement("div");info.innerHTML=`<b>${esc(p.name)}</b><br><small>${esc(p.patientCode)} · ${(p.visits||[]).length} زيارة</small>`;
+ const acts=document.createElement("div"),open=btn("فتح الملف","alt",()=>openPatient(p));acts.append(open);
+ if(role==="assistant"){acts.append(btn(p.archived?"استعادة":"أرشفة","alt",()=>toggleArchive(p)),btn("حذف نهائي","red",()=>removePatient(p)))}
+ el.append(info,acts);$("patientList").append(el)}
 }
-function audit(action, patientId, details={}) {
-  return addDoc(collection(db, "auditLogs"), {
-    action, patientId, details,
-    actorUid: currentUser.uid,
-    actorEmail: currentUser.email || "",
-    actorRole: currentRole,
-    createdAt: serverTimestamp()
-  });
-}
-function clearVisitForm() {
-  $("visitForm").reset();
-  $("visitDate").value = today;
-  selectedPatient = null;
-  $("patientName").readOnly = false;
-  $("selectedPatientInfo").textContent = "";
-  $("searchResults").innerHTML = "";
-  $("patientSearch").value = "";
-  $("searchArea").classList.add("hidden");
-  document.querySelector('input[name="patientType"][value="new"]').checked = true;
-  $("litoriaField").classList.add("hidden");
-  $("result").classList.add("hidden");
-}
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-async function loadPatients() {
-  if (!currentUser) return;
-  const snap = await getDocs(collection(db, "patients"));
-  patientsCache = snap.docs.map(d => ({ firestoreId:d.id, ...d.data() }));
-  renderPatients();
-}
-function renderPatients() {
-  const q = $("listSearch").value.trim().toLowerCase();
-  const mode = $("listMode").value;
-  const list = patientsCache.filter(p =>
-    (mode === "archived" ? p.archived === true : p.archived !== true) &&
-    (!q || String(p.name||"").toLowerCase().includes(q) || String(p.patientCode||"").toLowerCase().includes(q))
-  );
-  $("patientsList").innerHTML = "";
-  if (!list.length) { $("patientsList").textContent = "لا توجد ملفات مطابقة."; return; }
-  list.sort((a,b) => String(a.name||"").localeCompare(String(b.name||""), "ar"));
-  for (const p of list) {
-    const row = document.createElement("div");
-    row.className = "patient-row";
-    const info = document.createElement("div");
-    info.innerHTML = `<strong>${escapeHtml(p.name)}</strong><br><small>${escapeHtml(p.patientCode)} · ${(p.visits||[]).length} زيارة</small>`;
-    const actions = document.createElement("div");
-    const openBtn = document.createElement("button");
-    openBtn.type = "button"; openBtn.className = "secondary"; openBtn.textContent = "اختيار للزيارة";
-    openBtn.onclick = () => selectPatient(p);
-    actions.appendChild(openBtn);
-    if (currentRole === "assistant") {
-      const archiveBtn = document.createElement("button");
-      archiveBtn.type="button"; archiveBtn.className="secondary";
-      archiveBtn.textContent = p.archived ? "استعادة" : "أرشفة";
-      archiveBtn.onclick = () => archivePatient(p);
-      actions.appendChild(archiveBtn);
-      const deleteBtn = document.createElement("button");
-      deleteBtn.type="button"; deleteBtn.className="danger"; deleteBtn.textContent="حذف نهائي";
-      deleteBtn.onclick = () => permanentlyDeletePatient(p);
-      actions.appendChild(deleteBtn);
-    }
-    row.append(info, actions);
-    $("patientsList").appendChild(row);
-  }
-}
-function selectPatient(p) {
-  if (p.archived) { alert("هذا الملف مؤرشف. استعده المساعد أولاً."); return; }
-  selectedPatient = p;
-  document.querySelector('input[name="patientType"][value="existing"]').checked = true;
-  $("searchArea").classList.remove("hidden");
-  $("patientName").value = p.name || "";
-  $("patientName").readOnly = true;
-  $("age").value = p.age || "";
-  $("gender").value = p.gender || "";
-  $("phone").value = p.phone || "";
-  $("selectedPatientInfo").textContent = `Patient ID: ${p.patientCode}`;
-  $("patientSearch").value = p.name || "";
-  $("searchResults").textContent = `تم اختيار ${p.name} — ${p.patientCode}`;
-  window.scrollTo({top: $("visitForm").offsetTop - 15, behavior:"smooth"});
-}
-async function archivePatient(p) {
-  if (currentRole !== "assistant") return;
-  if (!confirm(`أرشفة ملف ${p.name}؟`)) return;
-  await updateDoc(doc(db,"patients",p.firestoreId), {
-    archived: !p.archived, updatedAt: serverTimestamp(),
-    updatedBy: currentUser.uid
-  });
-  await audit(p.archived ? "restore_patient" : "archive_patient", p.patientCode);
-  await loadPatients();
-}
-async function permanentlyDeletePatient(p) {
-  if (currentRole !== "assistant") return;
-  const confirmation = prompt(`للحذف النهائي اكتب رقم المريض ${p.patientCode}`);
-  if (confirmation !== p.patientCode) { alert("لم يتم الحذف؛ الرقم غير مطابق."); return; }
-  await deleteDoc(doc(db,"patients",p.firestoreId));
-  await audit("permanently_delete_patient", p.patientCode, {patientName:p.name});
-  await loadPatients();
-  alert("تم حذف ملف المريض نهائياً من مجموعة المرضى. قد تبقى نسخة في النسخ الاحتياطية أو سجلات التدقيق.");
-}
-function selectedType() {
-  return document.querySelector('input[name="patientType"]:checked').value;
-}
-document.querySelectorAll('input[name="patientType"]').forEach(el => {
-  el.addEventListener("change", () => {
-    const existing = selectedType() === "existing";
-    $("searchArea").classList.toggle("hidden", !existing);
-    selectedPatient = null;
-    $("patientName").readOnly = false;
-    $("patientName").value = "";
-    $("selectedPatientInfo").textContent = "";
-    if (!existing) { $("patientSearch").value=""; $("searchResults").innerHTML=""; }
-  });
-});
-$("location").addEventListener("change", () => {
-  const show = $("location").value === "عيادة ليتوريا";
-  $("litoriaField").classList.toggle("hidden", !show);
-  $("litoriaCode").required = show;
-  if (!show) $("litoriaCode").value = "";
-});
-$("patientSearch").addEventListener("input", () => {
-  const q = $("patientSearch").value.trim().toLowerCase();
-  $("searchResults").innerHTML = "";
-  if (!q) return;
-  const found = patientsCache.filter(p => !p.archived &&
-    (String(p.name||"").toLowerCase().includes(q) || String(p.patientCode||"").toLowerCase().includes(q)));
-  found.forEach(p => {
-    const b = document.createElement("button");
-    b.type="button"; b.className="secondary";
-    b.textContent = `${p.name} — ${p.patientCode}`;
-    b.onclick = () => selectPatient(p);
-    $("searchResults").appendChild(b);
-  });
-});
-$("visitForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  if (!currentUser) return;
-  if ($("attachments").files.length) {
-    alert("لم يتم تفعيل رفع المرفقات السحابي بعد. أزل الملفات المختارة أو انتظر تفعيل Firebase Storage.");
-    return;
-  }
-  if (selectedType()==="existing" && !selectedPatient) {
-    alert("يرجى البحث واختيار مريض موجود أولاً."); return;
-  }
-  if (selectedType()==="existing" && selectedPatient?.archived) {
-    alert("لا يمكن إضافة زيارة إلى ملف مؤرشف."); return;
-  }
-  try {
-    let patientRef, patientData;
-    if (!selectedPatient) {
-      patientRef = doc(collection(db,"patients"));
-      const patientCode = "EYE-" + patientRef.id.slice(0,8).toUpperCase();
-      patientData = {
-        patientCode, name:$("patientName").value.trim(), age:$("age").value,
-        gender:$("gender").value, phone:$("phone").value,
-        visits:[], archived:false, createdAt:serverTimestamp(),
-        createdBy:currentUser.uid, updatedAt:serverTimestamp(), updatedBy:currentUser.uid
-      };
-    } else {
-      patientRef = doc(db,"patients",selectedPatient.firestoreId);
-      patientData = {...selectedPatient};
-      delete patientData.firestoreId;
-      patientData.name = $("patientName").value.trim();
-      patientData.age = $("age").value;
-      patientData.gender = $("gender").value;
-      patientData.phone = $("phone").value;
-      patientData.updatedAt = serverTimestamp();
-      patientData.updatedBy = currentUser.uid;
-    }
-    const visit = {
-      visitId: crypto.randomUUID(),
-      date:$("visitDate").value, location:$("location").value,
-      litoriaCode:$("litoriaCode").value, complaint:$("complaint").value,
-      history:$("history").value, vaOD:$("vaOD").value, vaOS:$("vaOS").value,
-      iopOD:$("iopOD").value, iopOS:$("iopOS").value,
-      anterior:$("anterior").value, posterior:$("posterior").value,
-      diagnosis:$("diagnosis").value, investigations:$("investigations").value,
-      plan:$("plan").value, reviewDate:$("reviewDate").value,
-      reviewLocation:$("reviewLocation").value, reviewReason:$("reviewReason").value,
-      createdAt:new Date().toISOString(), createdBy:currentUser.uid
-    };
-    patientData.visits = [...(patientData.visits||[]), visit];
-    await setDoc(patientRef, patientData);
-    await audit(selectedPatient ? "add_visit" : "create_patient", patientData.patientCode, {visitId:visit.visitId});
-    $("result").textContent = `تم الحفظ بنجاح.\nPatient ID: ${patientData.patientCode}\nعدد الزيارات: ${patientData.visits.length}`;
-    $("result").classList.remove("hidden");
-    await loadPatients();
-    clearVisitForm();
-  } catch(err) {
-    console.error(err);
-    alert("تعذر الحفظ: " + (err.message || "خطأ غير معروف"));
-  }
-});
-$("loginForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  showMessage("loginMessage","جارٍ تسجيل الدخول...");
-  try {
-    await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
-  } catch(err) {
-    showMessage("loginMessage","تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور وإعدادات Firebase.",true);
-  }
-});
-$("logoutBtn").onclick = () => signOut(auth);
-$("refreshBtn").onclick = () => loadPatients().catch(e => alert("تعذر تحميل الملفات: "+e.message));
-$("listSearch").addEventListener("input",renderPatients);
-$("listMode").addEventListener("change",renderPatients);
-$("clearFormBtn").onclick = clearVisitForm;
-$("migrateBtn").onclick = async () => {
-  const old = localRecords();
-  if (!old.length) { alert("لا توجد سجلات تجريبية محفوظة على هذا الجهاز."); return; }
-  if (!confirm(`سيتم استيراد ${old.length} ملفاً من هذا الجهاز إلى Firestore. لا تحذف النسخة المحلية. هل تتابع؟`)) return;
-  try {
-    for (const p of old) {
-      const ref = doc(collection(db,"patients"));
-      const code = p.id || ("EYE-" + ref.id.slice(0,8).toUpperCase());
-      await setDoc(ref, {
-        patientCode:code, name:p.name||"", age:p.age||"", gender:p.gender||"",
-        phone:p.phone||"", visits:Array.isArray(p.visits)?p.visits:[],
-        archived:false, createdAt:serverTimestamp(), createdBy:currentUser.uid,
-        updatedAt:serverTimestamp(), updatedBy:currentUser.uid, importedFromLocal:true
-      });
-    }
-    await audit("import_local_records", "", {count:old.length});
-    await loadPatients();
-    alert("اكتمل الاستيراد. احتفظ بالنسخة المحلية كنسخة إضافية حتى تتأكد من النتائج.");
-  } catch(err) { alert("تعذر الاستيراد: "+err.message); }
-};
-onAuthStateChanged(auth, async user => {
-  currentUser = user;
-  if (!user) {
-    currentRole = null;
-    $("loginCard").classList.remove("hidden");
-    $("appArea").classList.add("hidden");
-    $("logoutBtn").classList.add("hidden");
-    $("userLabel").textContent = "غير مسجل الدخول";
-    return;
-  }
-  currentRole = ROLE_BY_UID[user.uid] || null;
-  if (!currentRole) {
-    await signOut(auth);
-    showMessage("loginMessage","هذا الحساب غير معتمد لهذا التطبيق.",true);
-    return;
-  }
-  $("loginCard").classList.add("hidden");
-  $("appArea").classList.remove("hidden");
-  $("logoutBtn").classList.remove("hidden");
-  $("userLabel").textContent = `${user.email} — ${currentRole==="assistant"?"المساعد":"الطبيب"}`;
-  $("migrateBtn").classList.toggle("hidden", localRecords().length===0);
-  try { await loadPatients(); }
-  catch(err) { alert("تعذر الاتصال بقاعدة البيانات. تحقق من قواعد Firestore: "+err.message); }
-});
-</script>
-</body>
-</html>
+function btn(t,c,fn){const b=document.createElement("button");b.type="button";b.textContent=t;b.className=c;b.onclick=fn;return b}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function persist(p,action){p.updatedAt=new Date().toISOString();p.updatedBy=user.uid;p._pending=true;if(!p.firestoreId)p.firestoreId=p.patientCode;await putLocal(p);try{if(navigator.onLine){await setDoc(doc(db,"patients",p.firestoreId),patientDoc(p));p._pending=false;await putLocal(p);await audit(action,p.patientCode)}}catch(e){console.warn(e)}await refresh()}
+async function toggleArchive(p){if(role!=="assistant")return;if(!confirm(p.archived?"استعادة الملف؟":"أرشفة الملف؟"))return;p.archived=!p.archived;await persist(p,p.archived?"archive_patient":"restore_patient")}
+async function removePatient(p){if(role!=="assistant")return;if(prompt("للتأكيد اكتب Patient ID: "+p.patientCode)!==p.patientCode)return;await delLocal(p.patientCode);if(navigator.onLine){await deleteDoc(doc(db,"patients",p.firestoreId||p.patientCode));await audit("delete_patient",p.patientCode)}patients=await allLocal();renderAll()}
+function renderAll(){renderPatients();renderAppointments();fillSelect()}
+function fillSelect(){const s=$("patientSelect"),v=s.value;s.innerHTML='<option value="">اختر مريضاً</option>';patients.filter(p=>!p.archived).forEach(p=>{const o=document.createElement("option");o.value=p.patientCode;o.textContent=`${p.name} — ${p.patientCode}`;s.append(o)});if([...s.options].some(o=>o.value===v))s.value=v}
+function openPatient(p){activePatient=p;$("patientMode").value="existing";$("patientSelect").value=p.patientCode;$("name").value=p.name||"";$("age").value=p.age||"";$("gender").value=p.gender||"";$("phone").value=p.phone||"";showHistory(p);tab("visit")}
+function showHistory(p){$("visitHistory").innerHTML="";const vs=[...(p.visits||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||""));if(!vs.length){$("visitHistory").textContent="لا توجد زيارات.";return}for(const v of vs){const d=document.createElement("div");d.className="item";const info=document.createElement("div");info.innerHTML=`<b>${esc(v.date)} — ${esc(v.location)}</b><br><small>${esc(v.diagnosis||"دون تشخيص")}</small>`;const acts=document.createElement("div");acts.append(btn("تعديل الزيارة","alt",()=>editVisit(p,v.visitId)));d.append(info,acts);$("visitHistory").append(d)}}
+function editVisit(p,id){const v=p.visits.find(x=>x.visitId===id);if(!v)return;openPatient(p);editingVisit=id;const map={date:"date",location:"location",litCode:"litoriaCode",complaint:"complaint",history:"history",vaOD:"vaOD",vaOS:"vaOS",iopOD:"iopOD",iopOS:"iopOS",anterior:"anterior",posterior:"posterior",diagnosis:"diagnosis",investigations:"investigations",plan:"plan",reviewDate:"reviewDate",reviewLocation:"reviewLocation",reviewReason:"reviewReason"};for(const [k,id2]of Object.entries(map))$(id2).value=v[k]||"";$("formTitle").textContent="تعديل زيارة سابقة";$("saveVisit").textContent="حفظ تعديل الزيارة"}
+function renderAppointments(){const a=[];for(const p of patients)if(!p.archived)for(const v of p.visits||[])if(v.reviewDate)a.push({p,v});a.sort((x,y)=>x.v.reviewDate.localeCompare(y.v.reviewDate));$("appointmentList").innerHTML="";if(!a.length){$("appointmentList").textContent="لا توجد مواعيد مسجلة.";return}for(const x of a){const d=document.createElement("div");d.className="item";d.innerHTML=`<div><b>${esc(x.v.reviewDate)} — ${esc(x.p.name)}</b><br><small>${esc(x.p.patientCode)} · ${esc(x.v.reviewLocation||"لم يحدد المكان")} · ${esc(x.v.reviewReason||"")}</small></div>`;$("appointmentList").append(d)}}
+function tab(id){document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("hidden",x.id!==id));document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===id))}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+$("date").value=today();
+$("location").onchange=()=> $("litField").classList.toggle("hidden",$("location").value!=="عيادة ليتوريا");
+$("patientMode").onchange=()=>{const ex=$("patientMode").value==="existing";$("patientSelect").disabled=!ex;if(!ex){activePatient=null;$("patientSelect").value="";$("name").value="";$("visitHistory").textContent="اختر مريضاً لعرض زياراته."}};
+$("patientSelect").onchange=()=>{const p=patients.find(x=>x.patientCode===$("patientSelect").value);if(p)openPatient(p)};
+$("visitForm").onsubmit=async e=>{e.preventDefault();if(!user)return;try{
+ let p=activePatient;if($("patientMode").value==="existing"){p=patients.find(x=>x.patientCode===$("patientSelect").value);if(!p)throw Error("اختر مريضاً موجوداً.");if(p.archived)throw Error("الملف مؤرشف.")}else if(!p){p={patientCode:"EYE-"+uid().replaceAll("-","").slice(0,10).toUpperCase(),name:$("name").value.trim(),age:$("age").value,gender:$("gender").value,phone:$("phone").value,visits:[],archived:false,createdAt:new Date().toISOString(),createdBy:user.uid}}
+ p.name=$("name").value.trim();p.age=$("age").value;p.gender=$("gender").value;p.phone=$("phone").value;
+ const v={visitId:editingVisit||uid(),date:$("date").value,location:$("location").value,litoriaCode:$("litCode").value,complaint:$("complaint").value,history:$("history").value,vaOD:$("vaOD").value,vaOS:$("vaOS").value,iopOD:$("iopOD").value,iopOS:$("iopOS").value,anterior:$("anterior").value,posterior:$("posterior").value,diagnosis:$("diagnosis").value,investigations:$("investigations").value,plan:$("plan").value,reviewDate:$("reviewDate").value,reviewLocation:$("reviewLocation").value,reviewReason:$("reviewReason").value,createdBy:user.uid};
+ if(editingVisit){p.visits=(p.visits||[]).map(x=>x.visitId===editingVisit?v:x)}else p.visits=[...(p.visits||[]),v];
+ const files=[...$("files").files];if(files.length){const attachments=[];for(const f of files){if(f.size>350000)throw Error("الملف "+f.name+" أكبر من 350KB. المرفقات المحلية الكبيرة غير مدعومة في هذا الإصدار.");attachments.push({name:f.name,type:f.type,data:await readFile(f)})}v.attachments=attachments}
+ await persist(p,editingVisit?"edit_visit":"save_visit");activePatient=p;showHistory(p);msg("formMsg","تم حفظ الزيارة محلياً"+(navigator.onLine?" ومحاولة مزامنتها مع السحابة.":"؛ ستتم المزامنة عند عودة الإنترنت."));editingVisit=null;$("formTitle").textContent="بيانات المريض والزيارة";$("saveVisit").textContent="حفظ الزيارة";
+ }catch(err){msg("formMsg","تعذر الحفظ: "+err.message,true)}};
+function readFile(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(f)})}
+$("cancelEdit").onclick=()=>{$("visitForm").reset();$("date").value=today();editingVisit=null;activePatient=null;$("formTitle").textContent="بيانات المريض والزيارة";$("saveVisit").textContent="حفظ الزيارة";$("visitHistory").textContent="اختر مريضاً لعرض زياراته."};
+$("search").oninput=renderPatients;$("filter").onchange=renderPatients;$("reload").onclick=refresh;
+$("exportBtn").onclick=async()=>{const data={schemaVersion:1,exportedAt:new Date().toISOString(),patients:await allLocal()};const blob=new Blob([JSON.stringify(data)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="eye-clinic-backup-"+today()+".json";a.click();URL.revokeObjectURL(a.href);msg("backupMsg","تم إنشاء النسخة الاحتياطية لهذا الجهاز.")};
+$("importBtn").onclick=async()=>{const f=$("importFile").files[0];if(!f)return msg("backupMsg","اختر ملف النسخة الاحتياطية أولاً.",true);try{const data=JSON.parse(await f.text());if(!Array.isArray(data.patients))throw Error("تنسيق الملف غير صحيح.");for(const p of data.patients){if(!p.patientCode)continue;const old=patients.find(x=>x.patientCode===p.patientCode);if(!old||new Date(p.updatedAt||0)>new Date(old.updatedAt||0))await putLocal({...p,_pending:true})}await refresh();msg("backupMsg","تم استيراد البيانات إلى هذا الجهاز ومحاولة مزامنتها.")}catch(e){msg("backupMsg","فشل الاستيراد: "+e.message,true)}};
+$("loginForm").onsubmit=async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);msg("loginMsg","تم تسجيل الدخول.")}catch(err){msg("loginMsg","تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.",true)}};
+$("logout").onclick=()=>signOut(auth);
+window.addEventListener("online",()=>syncNow().catch(console.error));
+onAuthStateChanged(auth,async u=>{user=u;if(!u){role=null;$("login").classList.remove("hidden");$("app").classList.add("hidden");$("logout").classList.add("hidden");$("who").textContent="غير مسجل الدخول";return}
+ role=ROLE[u.uid];if(!role){await signOut(auth);msg("loginMsg","هذا الحساب غير معتمد.");return}
+ $("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");$("who").textContent=(u.email||"")+" — "+(role==="assistant"?"المساعد":"الطبيب");
+ try{const existing=await allLocal();if(!existing.length){const legacy=JSON.parse(localStorage.getItem("eyeClinicDemo")||"[]");for(const old of legacy){const code=old.patientCode||old.id||("EYE-"+uid().slice(0,8).toUpperCase());await putLocal({...old,patientCode:code,firestoreId:code,archived:false,_pending:true})}}}catch(e){console.warn("Local migration skipped",e)}
+ await refresh().catch(e=>console.warn(e));});
+</script></body></html>
