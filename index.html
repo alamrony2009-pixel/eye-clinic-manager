@@ -199,7 +199,7 @@ header{display:none}
 }
 
 /* Approved dashboard shortcuts and previous-patients page */
-.dashboard-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.dashboard-actions{direction:rtl;position:sticky;top:0;z-index:120;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 -8px 14px;padding:10px 8px;background:rgba(248,251,250,.96);backdrop-filter:blur(10px);border-bottom:1px solid #e4eee8;box-shadow:0 5px 16px #24483e0b}
 .dashboard-action{min-width:0;min-height:106px;margin:0;padding:13px 8px;border:1px solid #dce9e1;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:800;box-shadow:0 5px 16px #24483e10;white-space:normal}
 .dashboard-action .action-icon,.hub-action .action-icon{font-size:29px;line-height:1}
 .dashboard-action.home-action{background:linear-gradient(145deg,#e8f4ed,#d6eadd);color:#245747;border-color:#c5e1d0}
@@ -213,10 +213,8 @@ header{display:none}
 .hub-action small{font-size:12px;font-weight:400;color:#718078}
 .hub-back{margin-top:4px}
 @media(max-width:680px){
- .sidebar .side-link:not([data-tab="dashboard"]){display:none!important}
- .sidebar{display:flex;justify-content:center;padding:7px 9px}
- .sidebar .side-link[data-tab="dashboard"]{flex:0 0 auto;width:100%;max-width:170px;min-height:40px;font-size:13px}
- .dashboard-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}
+ .sidebar{display:none!important}
+ .dashboard-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 -2px 10px;padding:7px 2px}
  .dashboard-action{min-height:88px;padding:8px 3px;border-radius:13px;font-size:11px;gap:6px}
  .dashboard-action .action-icon{font-size:25px}
  .patients-hub-actions{gap:9px}
@@ -244,7 +242,6 @@ header{display:none}
 <div class="app-layout">
 <aside class="sidebar">
   <div class="side-brand"><span class="brand-mark" aria-label="شعار العين"><svg viewBox="0 0 64 64" role="img" aria-label="رمز عين"><path d="M5 32S15 15 32 15s27 17 27 17S49 49 32 49 5 32 5 32Z" fill="none" stroke="#216b5b" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="11" fill="#d7ebe0" stroke="#216b5b" stroke-width="3"/><circle cx="32" cy="32" r="5" fill="#216b5b"/><path d="M36 23l3-5" stroke="#78a98d" stroke-width="3" stroke-linecap="round"/></svg></span></div>
-  <button class="side-link active" data-tab="dashboard"><span>⌂</span> الرئيسية</button>
   <button class="side-link" data-tab="visit"><span>＋</span> مريض جديد</button>
   <button class="side-link" data-tab="patientsHub"><span>▦</span> المرضى السابقون</button>
   <button class="side-link" data-tab="appointments"><span>▣</span> المراجعات والمواعيد</button>
@@ -253,6 +250,12 @@ header{display:none}
 </aside>
 <div class="workspace">
 <div class="welcome-row"><div><div class="welcome-kicker">مرحباً بك في</div><h1 id="pageHeading">الرئيسية</h1><p>إدارة ملفات المرضى والزيارات والمراجعات من مكان واحد.</p></div><div class="welcome-symbol">✚</div></div>
+<div class="dashboard-actions" aria-label="التنقل والعمليات الرئيسية">
+  <button type="button" class="dashboard-action home-action" data-tab="dashboard"><span class="action-icon">⌂</span><span>الرئيسية</span></button>
+  <button type="button" class="dashboard-action new-patient" data-tab="visit"><span class="action-icon">＋</span><span>مريض جديد</span></button>
+  <button type="button" class="dashboard-action previous-patients" data-tab="patientsHub"><span class="action-icon">▦</span><span>المرضى السابقون</span></button>
+  <button type="button" class="dashboard-action backup-action" data-tab="backup"><span class="action-icon">⤓</span><span>النسخ الاحتياطي</span></button>
+ </div>
 <div id="syncStatus" class="msg">جارٍ التحقق من الاتصال...</div>
 <section id="dashboard" class="panel">
  <div class="dash-topbar"><div class="dash-user"><button id="profileMenuBtn" class="dash-avatar" type="button" aria-label="خيارات الحساب" aria-expanded="false" title="خيارات الحساب"><svg viewBox="0 0 48 48" role="img" aria-label="عين"><path d="M3 24S11 10 24 10s21 14 21 14-8 14-21 14S3 24 3 24Z" fill="none" stroke="#216b5b" stroke-width="3"/><circle cx="24" cy="24" r="9" fill="#cfe7da" stroke="#216b5b" stroke-width="2.5"/><circle cx="24" cy="24" r="4" fill="#216b5b"/></svg></button><div><span id="dashUserName">حساب الطبيب</span><small id="dashUserRole">طبيب العيون</small></div></div><div id="profileMenu" class="profile-menu hidden"><button id="dashLogoutAction" type="button">تسجيل الخروج</button></div><button class="dash-notice" type="button" title="التنبيهات" onclick="document.querySelector('[data-tab=appointments]').click()">♟</button></div>
@@ -262,13 +265,7 @@ header{display:none}
   <div class="dash-stat review-today"><div><div class="dash-stat-label">مراجعات اليوم</div><div class="dash-stat-value" id="statTodayReviews">0</div></div><div class="dash-stat-icon">↻</div></div>
   <div class="dash-stat future"><div><div class="dash-stat-label">مراجعات قادمة</div><div class="dash-stat-value" id="statReviews">0</div></div><div class="dash-stat-icon">▣</div></div>
  </div>
- <div class="dashboard-actions" aria-label="التنقل والعمليات الرئيسية">
-  <button type="button" class="dashboard-action home-action" data-tab="dashboard"><span class="action-icon">⌂</span><span>الرئيسية</span></button>
-  <button type="button" class="dashboard-action new-patient" data-tab="visit"><span class="action-icon">＋</span><span>مريض جديد</span></button>
-  <button type="button" class="dashboard-action previous-patients" data-tab="patientsHub"><span class="action-icon">▦</span><span>المرضى السابقون</span></button>
-  <button type="button" class="dashboard-action backup-action" data-tab="backup"><span class="action-icon">⤓</span><span>النسخ الاحتياطي</span></button>
- </div>
- <div class="calendar-shell">
+  <div class="calendar-shell">
   <div class="calendar-toolbar"><div class="calendar-month"><button id="monthPrev" type="button" aria-label="الشهر السابق">‹</button><span id="monthTitle">الشهر</span><button id="monthNext" type="button" aria-label="الشهر التالي">›</button></div><button class="calendar-today" id="calendarToday" type="button">عرض اليوم الحالي</button></div>
   <div id="calendarGrid" class="calendar-grid" aria-label="التقويم الشهري"></div>
   <div class="calendar-footer"><div class="calendar-legend"><span class="legend-item"><i class="legend-dot exam"></i> موعد كشف</span><span class="legend-item"><i class="legend-dot review"></i> موعد مراجعة</span><span class="legend-item"><i class="legend-dot overdue"></i> مراجعة متأخرة</span></div><span class="muted" id="calendarHint">اضغط على اسم المريض لفتح الزيارة</span></div>
