@@ -2,9 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#315b50"><title>عيادتي | Eye Clinic Manager</title>
+<meta name="theme-color" content="#315b50"><meta name="description" content="نظام سجلات عيادة العيون">
+<link rel="manifest" href="./manifest.json">
+<title>عيادتي | Eye Clinic Manager</title>
 <style>
-:root{--g:#315b50;--bg:#f5f8f6;--light:#edf4f0;--txt:#263a34;--red:#a83232}
+:root{--g:#315b50;--bg:#f5f8f6;--light:#edf4f0;--txt:#263a34;--red:#a83232;--amber:#fff4d8}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--txt)}
 header{background:var(--g);color:white;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 main{max-width:1100px;margin:22px auto;padding:0 14px}.card{background:white;border-radius:13px;padding:18px;margin-bottom:16px;box-shadow:0 2px 12px #00000009}
@@ -15,7 +17,7 @@ textarea{min-height:75px}button{border:0;border-radius:8px;padding:11px 16px;bac
 button.alt{background:#e8efeb;color:var(--g)}button.red{background:var(--red)}button:disabled{opacity:.5}
 .hidden{display:none!important}.muted{font-size:12px;color:#718078}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .item{padding:12px;border:1px solid #e1e9e4;border-radius:9px;margin:8px 0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-#msg,.msg{white-space:pre-wrap;padding:10px;background:var(--light);border-radius:8px;margin-top:10px}
+.msg{white-space:pre-wrap;padding:10px;background:var(--light);border-radius:8px;margin-top:10px}.warn{background:var(--amber)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs button.active{background:#203e35}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.card{padding:14px}}
 </style>
@@ -28,6 +30,7 @@ button.alt{background:#e8efeb;color:var(--g)}button.red{background:var(--red)}bu
 <div class="field"><label>كلمة المرور</label><input id="password" type="password" required autocomplete="current-password"></div>
 <button>دخول</button><div id="loginMsg" class="msg"></div></form></section>
 <section id="app" class="hidden">
+<div id="syncStatus" class="msg">جارٍ التحقق من الاتصال...</div>
 <div class="tabs">
 <button data-tab="patients" class="active">المرضى</button><button data-tab="visit">زيارة جديدة</button><button data-tab="appointments">المراجعات</button><button data-tab="backup">النسخ الاحتياطي</button>
 </div>
@@ -55,91 +58,148 @@ button.alt{background:#e8efeb;color:var(--g)}button.red{background:var(--red)}bu
 <div class="field full"><label>Diagnosis</label><textarea id="diagnosis"></textarea></div><div class="field full"><label>Investigations</label><textarea id="investigations"></textarea></div><div class="field full"><label>Treatment & Plan</label><textarea id="plan"></textarea></div>
 <div class="field"><label>موعد المراجعة</label><input id="reviewDate" type="date"></div><div class="field"><label>مكان المراجعة</label><select id="reviewLocation"><option value="">اختر</option><option>عيادة ليتوريا</option><option>القسم</option><option>OPD</option></select></div>
 <div class="field full"><label>سبب المراجعة</label><textarea id="reviewReason"></textarea></div>
-<div class="field full"><label>مرفقات الزيارة (تحفظ على هذا الجهاز فقط)</label><input id="files" type="file" multiple accept="image/*,.pdf"><div class="muted">المرفقات محلية ولا تنتقل تلقائياً بين الأجهزة. احتفظ بنسخة احتياطية من هذا الجهاز.</div></div>
+<div class="field full"><label>مرفقات الزيارة (محلية على هذا الجهاز)</label><input id="files" type="file" multiple accept="image/*,.pdf"><div class="muted">المرفقات لا تنتقل بين الأجهزة. احتفظ بنسخة احتياطية من هذا الجهاز. الحد الأقصى 350KB لكل ملف.</div></div>
 </div><div class="row"><button id="saveVisit">حفظ الزيارة</button><button type="button" class="alt" id="cancelEdit">إلغاء/تفريغ</button></div><div id="formMsg" class="msg hidden"></div>
 </div></form>
 <div class="card"><h3>سجل الزيارات</h3><div id="visitHistory" class="muted">اختر مريضاً لعرض زياراته.</div></div>
 </section>
-<section id="appointments" class="card panel hidden"><h3>مواعيد المراجعة القادمة</h3><div id="appointmentList"></div></section>
-<section id="backup" class="card panel hidden"><h3>النسخ الاحتياطي</h3><p>يصدر هذا الملف بيانات المرضى والزيارات والمرفقات المحلية لهذا المتصفح. خزّنه في مكان آمن ومشفّر.</p>
+<section id="appointments" class="card panel hidden"><h3>مواعيد المراجعة</h3><div id="appointmentList"></div></section>
+<section id="backup" class="card panel hidden"><h3>النسخ الاحتياطي</h3><p>يصدر هذا الملف بيانات المرضى والزيارات والمرفقات المحلية لهذا المتصفح. خزّنه في مكان آمن.</p>
 <button id="exportBtn">تصدير نسخة احتياطية JSON</button><div class="field"><label>استعادة نسخة احتياطية JSON</label><input id="importFile" type="file" accept="application/json"></div><button id="importBtn">استعادة البيانات</button>
-<p class="muted">لا ترفع النسخ الاحتياطية إلى جهاز أو حساب غير مصرح به. الاستعادة تدمج السجلات حسب Patient ID ولا تحذف سجلات السحابة.</p><div id="backupMsg" class="msg hidden"></div></section>
+<p class="muted">الاستعادة تدمج حسب Patient ID. لا تستعد نسخة قديمة فوق بيانات أحدث إلا بعد التأكد منها.</p><div id="backupMsg" class="msg hidden"></div></section>
 </section></main>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,collection,doc,getDocs,setDoc,deleteDoc,addDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getFirestore,collection,doc,getDoc,getDocs,setDoc,deleteDoc,addDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyA8LMaxyIHuHbjWdjAziLmLc04xtK-eVJQ",authDomain:"eye-clinic-manager.firebaseapp.com",projectId:"eye-clinic-manager",storageBucket:"eye-clinic-manager.firebasestorage.app",messagingSenderId:"218258821774",appId:"1:218258821774:web:89ced0f33ddaa88ffdafdf"};
 const ROLE={"CTg0pl2AgZSCZho3BcpEtpCkAyz2":"assistant","JEaLDOA7bfa2lTgPNaeKrAQy07j1":"doctor"};
-const appFirebase=initializeApp(firebaseConfig),auth=getAuth(appFirebase),db=getFirestore(appFirebase);
-const $=id=>document.getElementById(id),today=()=>new Date().toISOString().slice(0,10);
-let user=null,role=null,patients=[],editingVisit=null,activePatient=null,dbReady=false;
-const DB_NAME="eyeClinicManagerLocal",STORE="patients";
-function localDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:"patientCode"});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
-async function allLocal(){const d=await localDB();return new Promise((res,rej)=>{const r=d.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error)})}
-async function putLocal(p){const d=await localDB();return new Promise((res,rej)=>{const r=d.transaction(STORE,"readwrite").objectStore(STORE).put(p);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
-async function delLocal(id){const d=await localDB();return new Promise((res,rej)=>{const r=d.transaction(STORE,"readwrite").objectStore(STORE).delete(id);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
-function uid(){return crypto.randomUUID()}
-function msg(id,s,error=false){$(id).textContent=s;$(id).style.color=error?"#a83232":"#315b50";$(id).classList.remove("hidden")}
-function audit(action,pid,details={}){return addDoc(collection(db,"auditLogs"),{action,patientId:pid,details,actorUid:user.uid,actorEmail:user.email||"",actorRole:role,createdAt:serverTimestamp()})}
-function patientDoc(p){const x={...p};delete x._pending;delete x._localOnly;delete x.firestoreId;x.visits=(x.visits||[]).map(v=>{const y={...v};delete y.attachments;return y});return x}
-async function syncNow(){
- if(!user||!navigator.onLine)return;
+const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getFirestore(fb),$=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+let user=null,role=null,patients=[],activePatient=null,editingVisit=null;
+const DB_NAME="EyeClinicManagerLocal",STORE="patients";
+function localDB(){return new Promise((ok,no)=>{const r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:"patientCode"});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function allLocal(){const d=await localDB();return new Promise((ok,no)=>{const r=d.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>no(r.error)})}
+async function putLocal(p){const d=await localDB();return new Promise((ok,no)=>{const r=d.transaction(STORE,"readwrite").objectStore(STORE).put(p);r.onsuccess=()=>ok();r.onerror=()=>no(r.error)})}
+async function delLocal(id){const d=await localDB();return new Promise((ok,no)=>{const r=d.transaction(STORE,"readwrite").objectStore(STORE).delete(id);r.onsuccess=()=>ok();r.onerror=()=>no(r.error)})}
+const uid=()=>crypto.randomUUID();
+function say(id,s,error=false){$(id).textContent=s;$(id).style.color=error?"#a83232":"#315b50";$(id).classList.remove("hidden")}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function btn(t,c,fn){const b=document.createElement("button");b.type="button";b.textContent=t;b.className=c;b.onclick=fn;return b}
+function cleanForCloud(p){const x={...p};["_pending","_deleted","_pendingDelete","_baseUpdatedAt","_conflict","firestoreId","_pendingAction"].forEach(k=>delete x[k]);x.visits=(x.visits||[]).map(v=>{const y={...v};delete y.attachments;return y});return x}
+function stampValue(x){if(!x)return "";if(typeof x==="string")return x;if(x.toDate)return x.toDate().toISOString();return String(x)}
+async function audit(action,pid){try{await addDoc(collection(db,"auditLogs"),{action,patientId:pid,actorUid:user.uid,actorEmail:user.email||"",actorRole:role,createdAt:serverTimestamp()})}catch(e){console.warn("Audit log failed",e)}}
+function setStatus(s,warn=false){$("syncStatus").textContent=s;$("syncStatus").classList.toggle("warn",warn)}
+async function loadCloud(){
+ const snap=await getDocs(collection(db,"patients"));const cloud=snap.docs.map(d=>({...d.data(),firestoreId:d.id,patientCode:d.data().patientCode||d.id,_pending:false,_baseUpdatedAt:stampValue(d.data().updatedAt)}));
  const locals=await allLocal();
- for(const p of locals){if(p._pending){await setDoc(doc(db,"patients",p.firestoreId||p.patientCode),patientDoc(p));p._pending=false;await putLocal(p)}}
- const snap=await getDocs(collection(db,"patients"));
- const cloud=snap.docs.map(x=>({...x.data(),firestoreId:x.id,patientCode:x.data().patientCode||x.id,_pending:false}));
- for(const cp of cloud){const lp=locals.find(x=>x.patientCode===cp.patientCode);if(!lp||!lp._pending){if(lp){cp.visits=(cp.visits||[]).map(v=>({...v,attachments:(lp.visits||[]).find(z=>z.visitId===v.visitId)?.attachments||[]}));}await putLocal(cp)}}
- patients=await allLocal();renderAll();
+ for(const cp of cloud){
+  const lp=locals.find(x=>x.patientCode===cp.patientCode);
+  if(!lp){await putLocal(cp);continue}
+  if(lp._pending||lp._pendingDelete)continue;
+  const merged={...cp,visits:(cp.visits||[]).map(v=>({...v,attachments:(lp.visits||[]).find(z=>z.visitId===v.visitId)?.attachments||[]}))};
+  await putLocal(merged);
+ }
+ patients=await allLocal();
 }
-async function refresh(){patients=await allLocal();renderAll();if(navigator.onLine)try{await syncNow()}catch(e){console.warn("Sync deferred",e)}}
+async function syncNow(){
+ if(!user||!navigator.onLine){setStatus("أنت غير متصل. التعديلات محفوظة محلياً وتنتظر الاتصال.",true);return}
+ setStatus("جارٍ مزامنة البيانات...");
+ let pending=await allLocal();
+ for(let p of pending){
+  if(p._pendingDelete){
+   if(p.firestoreId){await deleteDoc(doc(db,"patients",p.firestoreId));await audit("delete_patient",p.patientCode)}
+   await delLocal(p.patientCode);continue;
+  }
+  if(!p._pending)continue;
+  const ref=doc(db,"patients",p.firestoreId||p.patientCode),snap=await getDoc(ref);
+  if(snap.exists()){
+   const cloud=snap.data(),cloudUpdated=stampValue(cloud.updatedAt),base=p._baseUpdatedAt||"";
+   if(!base||(cloudUpdated&&base!==cloudUpdated)){
+    p._conflict=true;await putLocal(p);setStatus("توجد تعديلات متعارضة للملف "+p.patientCode+". لم نستبدل نسخة السحابة؛ راجع الملف قبل المتابعة.",true);continue;
+   }
+   if(!base&&!p.firestoreId){p._conflict=true;await putLocal(p);continue}
+   const pushedAt=new Date().toISOString();
+   await setDoc(ref,{...cleanForCloud(p),updatedAt:pushedAt,updatedBy:user.uid},{merge:false});
+   p._baseUpdatedAt=pushedAt;
+  }else{
+   if(p.firestoreId&&p.firestoreId!==p.patientCode){p._conflict=true;await putLocal(p);setStatus("تعذر العثور على مستند المريض الأصلي "+p.patientCode+". أوقفنا المزامنة لحماية السجل.",true);continue}
+   const pushedAt=new Date().toISOString();
+   await setDoc(ref,{...cleanForCloud(p),updatedAt:pushedAt,updatedBy:user.uid});
+   p._baseUpdatedAt=pushedAt;
+  }
+  await audit(p._pendingAction||"save_patient",p.patientCode);
+  p._pending=false;p._conflict=false;delete p._pendingAction;await putLocal(p);
+ }
+ await loadCloud();setStatus("اكتملت المزامنة. "+(navigator.onLine?"متصل بالسحابة.":"غير متصل."));renderAll();
+}
+async function refresh(){patients=await allLocal();renderAll();if(navigator.onLine)try{await syncNow()}catch(e){setStatus("تعذرت المزامنة: "+e.message,true)}}
+async function persist(p,action){
+ p.updatedAt=new Date().toISOString();p.updatedBy=user.uid;p._pending=true;p._pendingAction=action;
+ if(!p.firestoreId&&p._existingCloudId)p.firestoreId=p._existingCloudId;
+ await putLocal(p);
+ if(navigator.onLine)await syncNow();else{patients=await allLocal();renderAll();setStatus("حُفظت التعديلات على هذا الجهاز وستتم محاولة المزامنة عند عودة الإنترنت.",true)}
+}
 function renderPatients(){
  const q=$("search").value.trim().toLowerCase(),arch=$("filter").value==="archived";
- const list=patients.filter(p=>(p.archived===true)===arch&&(!q||`${p.name} ${p.patientCode}`.toLowerCase().includes(q)));
+ const list=patients.filter(p=>!p._deleted&&!p._pendingDelete&&(p.archived===true)===arch&&(!q||`${p.name} ${p.patientCode}`.toLowerCase().includes(q)));
  $("patientList").innerHTML="";
  if(!list.length){$("patientList").textContent="لا توجد ملفات مطابقة.";return}
  list.sort((a,b)=>(a.name||"").localeCompare(b.name||"","ar"));
- for(const p of list){const el=document.createElement("div");el.className="item";const info=document.createElement("div");info.innerHTML=`<b>${esc(p.name)}</b><br><small>${esc(p.patientCode)} · ${(p.visits||[]).length} زيارة</small>`;
- const acts=document.createElement("div"),open=btn("فتح الملف","alt",()=>openPatient(p));acts.append(open);
- if(role==="assistant"){acts.append(btn(p.archived?"استعادة":"أرشفة","alt",()=>toggleArchive(p)),btn("حذف نهائي","red",()=>removePatient(p)))}
+ for(const p of list){const el=document.createElement("div");el.className="item";const info=document.createElement("div");info.innerHTML=`<b>${esc(p.name)}</b><br><small>${esc(p.patientCode)} · ${(p.visits||[]).length} زيارة ${p._conflict?"· تعارض يحتاج مراجعة":p._pending?"· بانتظار المزامنة":""}</small>`;
+ const acts=document.createElement("div");acts.append(btn("فتح الملف","alt",()=>openPatient(p)),btn("تعديل بيانات المريض","alt",()=>editPatientDetails(p)));
+ if(role==="assistant")acts.append(btn(p.archived?"استعادة":"أرشفة","alt",()=>toggleArchive(p)),btn("حذف نهائي","red",()=>removePatient(p)));
  el.append(info,acts);$("patientList").append(el)}
 }
-function btn(t,c,fn){const b=document.createElement("button");b.type="button";b.textContent=t;b.className=c;b.onclick=fn;return b}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-async function persist(p,action){p.updatedAt=new Date().toISOString();p.updatedBy=user.uid;p._pending=true;if(!p.firestoreId)p.firestoreId=p.patientCode;await putLocal(p);try{if(navigator.onLine){await setDoc(doc(db,"patients",p.firestoreId),patientDoc(p));p._pending=false;await putLocal(p);await audit(action,p.patientCode)}}catch(e){console.warn(e)}await refresh()}
-async function toggleArchive(p){if(role!=="assistant")return;if(!confirm(p.archived?"استعادة الملف؟":"أرشفة الملف؟"))return;p.archived=!p.archived;await persist(p,p.archived?"archive_patient":"restore_patient")}
-async function removePatient(p){if(role!=="assistant")return;if(prompt("للتأكيد اكتب Patient ID: "+p.patientCode)!==p.patientCode)return;await delLocal(p.patientCode);if(navigator.onLine){await deleteDoc(doc(db,"patients",p.firestoreId||p.patientCode));await audit("delete_patient",p.patientCode)}patients=await allLocal();renderAll()}
 function renderAll(){renderPatients();renderAppointments();fillSelect()}
-function fillSelect(){const s=$("patientSelect"),v=s.value;s.innerHTML='<option value="">اختر مريضاً</option>';patients.filter(p=>!p.archived).forEach(p=>{const o=document.createElement("option");o.value=p.patientCode;o.textContent=`${p.name} — ${p.patientCode}`;s.append(o)});if([...s.options].some(o=>o.value===v))s.value=v}
+function fillSelect(){const s=$("patientSelect"),v=s.value;s.innerHTML='<option value="">اختر مريضاً</option>';patients.filter(p=>!p.archived&&!p._deleted&&!p._pendingDelete).forEach(p=>{const o=document.createElement("option");o.value=p.patientCode;o.textContent=`${p.name} — ${p.patientCode}`;s.append(o)});if([...s.options].some(o=>o.value===v))s.value=v}
 function openPatient(p){activePatient=p;$("patientMode").value="existing";$("patientSelect").value=p.patientCode;$("name").value=p.name||"";$("age").value=p.age||"";$("gender").value=p.gender||"";$("phone").value=p.phone||"";showHistory(p);tab("visit")}
 function showHistory(p){$("visitHistory").innerHTML="";const vs=[...(p.visits||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||""));if(!vs.length){$("visitHistory").textContent="لا توجد زيارات.";return}for(const v of vs){const d=document.createElement("div");d.className="item";const info=document.createElement("div");info.innerHTML=`<b>${esc(v.date)} — ${esc(v.location)}</b><br><small>${esc(v.diagnosis||"دون تشخيص")}</small>`;const acts=document.createElement("div");acts.append(btn("تعديل الزيارة","alt",()=>editVisit(p,v.visitId)));d.append(info,acts);$("visitHistory").append(d)}}
 function editVisit(p,id){const v=p.visits.find(x=>x.visitId===id);if(!v)return;openPatient(p);editingVisit=id;const map={date:"date",location:"location",litCode:"litoriaCode",complaint:"complaint",history:"history",vaOD:"vaOD",vaOS:"vaOS",iopOD:"iopOD",iopOS:"iopOS",anterior:"anterior",posterior:"posterior",diagnosis:"diagnosis",investigations:"investigations",plan:"plan",reviewDate:"reviewDate",reviewLocation:"reviewLocation",reviewReason:"reviewReason"};for(const [k,id2]of Object.entries(map))$(id2).value=v[k]||"";$("formTitle").textContent="تعديل زيارة سابقة";$("saveVisit").textContent="حفظ تعديل الزيارة"}
-function renderAppointments(){const a=[];for(const p of patients)if(!p.archived)for(const v of p.visits||[])if(v.reviewDate)a.push({p,v});a.sort((x,y)=>x.v.reviewDate.localeCompare(y.v.reviewDate));$("appointmentList").innerHTML="";if(!a.length){$("appointmentList").textContent="لا توجد مواعيد مسجلة.";return}for(const x of a){const d=document.createElement("div");d.className="item";d.innerHTML=`<div><b>${esc(x.v.reviewDate)} — ${esc(x.p.name)}</b><br><small>${esc(x.p.patientCode)} · ${esc(x.v.reviewLocation||"لم يحدد المكان")} · ${esc(x.v.reviewReason||"")}</small></div>`;$("appointmentList").append(d)}}
+function renderAppointments(){const a=[];for(const p of patients)if(!p.archived&&!p._deleted)for(const v of p.visits||[])if(v.reviewDate)a.push({p,v});a.sort((x,y)=>x.v.reviewDate.localeCompare(y.v.reviewDate));$("appointmentList").innerHTML="";if(!a.length){$("appointmentList").textContent="لا توجد مواعيد مسجلة.";return}for(const x of a){const d=document.createElement("div");d.className="item";const due=x.v.reviewDate<today()?" · متأخر":x.v.reviewDate===today()?" · اليوم":"";d.innerHTML=`<div><b>${esc(x.v.reviewDate)} — ${esc(x.p.name)}${due}</b><br><small>${esc(x.p.patientCode)} · ${esc(x.v.reviewLocation||"لم يحدد المكان")} · ${esc(x.v.reviewReason||"")}</small></div>`;$("appointmentList").append(d)}}
 function tab(id){document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("hidden",x.id!==id));document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===id))}
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
-$("date").value=today();
-$("location").onchange=()=> $("litField").classList.toggle("hidden",$("location").value!=="عيادة ليتوريا");
-$("patientMode").onchange=()=>{const ex=$("patientMode").value==="existing";$("patientSelect").disabled=!ex;if(!ex){activePatient=null;$("patientSelect").value="";$("name").value="";$("visitHistory").textContent="اختر مريضاً لعرض زياراته."}};
+$("date").value=today();$("location").onchange=()=> $("litField").classList.toggle("hidden",$("location").value!=="عيادة ليتوريا");
+$("patientMode").onchange=()=>{const ex=$("patientMode").value==="existing";$("patientSelect").disabled=!ex;if(!ex){activePatient=null;$("patientSelect").value="";$("name").value="";$("age").value="";$("gender").value="";$("phone").value="";$("visitHistory").textContent="اختر مريضاً لعرض زياراته."}};
 $("patientSelect").onchange=()=>{const p=patients.find(x=>x.patientCode===$("patientSelect").value);if(p)openPatient(p)};
 $("visitForm").onsubmit=async e=>{e.preventDefault();if(!user)return;try{
- let p=activePatient;if($("patientMode").value==="existing"){p=patients.find(x=>x.patientCode===$("patientSelect").value);if(!p)throw Error("اختر مريضاً موجوداً.");if(p.archived)throw Error("الملف مؤرشف.")}else if(!p){p={patientCode:"EYE-"+uid().replaceAll("-","").slice(0,10).toUpperCase(),name:$("name").value.trim(),age:$("age").value,gender:$("gender").value,phone:$("phone").value,visits:[],archived:false,createdAt:new Date().toISOString(),createdBy:user.uid}}
+ let p=activePatient;if($("patientMode").value==="existing"){p=patients.find(x=>x.patientCode===$("patientSelect").value);if(!p)throw Error("اختر مريضاً موجوداً.");if(p.archived)throw Error("الملف مؤرشف.")}else if(!p){p={patientCode:"EYE-"+uid().replaceAll("-","").slice(0,10).toUpperCase(),name:$("name").value.trim(),age:$("age").value,gender:$("gender").value,phone:$("phone").value,visits:[],archived:false,createdAt:new Date().toISOString(),createdBy:user.uid};}
  p.name=$("name").value.trim();p.age=$("age").value;p.gender=$("gender").value;p.phone=$("phone").value;
  const v={visitId:editingVisit||uid(),date:$("date").value,location:$("location").value,litoriaCode:$("litCode").value,complaint:$("complaint").value,history:$("history").value,vaOD:$("vaOD").value,vaOS:$("vaOS").value,iopOD:$("iopOD").value,iopOS:$("iopOS").value,anterior:$("anterior").value,posterior:$("posterior").value,diagnosis:$("diagnosis").value,investigations:$("investigations").value,plan:$("plan").value,reviewDate:$("reviewDate").value,reviewLocation:$("reviewLocation").value,reviewReason:$("reviewReason").value,createdBy:user.uid};
- if(editingVisit){p.visits=(p.visits||[]).map(x=>x.visitId===editingVisit?v:x)}else p.visits=[...(p.visits||[]),v];
- const files=[...$("files").files];if(files.length){const attachments=[];for(const f of files){if(f.size>350000)throw Error("الملف "+f.name+" أكبر من 350KB. المرفقات المحلية الكبيرة غير مدعومة في هذا الإصدار.");attachments.push({name:f.name,type:f.type,data:await readFile(f)})}v.attachments=attachments}
- await persist(p,editingVisit?"edit_visit":"save_visit");activePatient=p;showHistory(p);msg("formMsg","تم حفظ الزيارة محلياً"+(navigator.onLine?" ومحاولة مزامنتها مع السحابة.":"؛ ستتم المزامنة عند عودة الإنترنت."));editingVisit=null;$("formTitle").textContent="بيانات المريض والزيارة";$("saveVisit").textContent="حفظ الزيارة";
- }catch(err){msg("formMsg","تعذر الحفظ: "+err.message,true)}};
-function readFile(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(f)})}
+ if(editingVisit){const old=(p.visits||[]).find(x=>x.visitId===editingVisit);v.attachments=old?.attachments||[];p.visits=(p.visits||[]).map(x=>x.visitId===editingVisit?v:x)}else p.visits=[...(p.visits||[]),v];
+ const files=[...$("files").files];if(files.length){const attachments=[];for(const f of files){if(f.size>350000)throw Error("الملف "+f.name+" أكبر من 350KB.");attachments.push({name:f.name,type:f.type,data:await readFile(f)})}v.attachments=[...(v.attachments||[]),...attachments]}
+ await persist(p,editingVisit?"edit_visit":"save_visit");activePatient=p;showHistory(p);say("formMsg",navigator.onLine?"تم حفظ الزيارة ومزامنتها أو تسجيلها للمزامنة.":"تم حفظ الزيارة محلياً؛ ستتم المزامنة عند عودة الإنترنت.");editingVisit=null;$("formTitle").textContent="بيانات المريض والزيارة";$("saveVisit").textContent="حفظ الزيارة";$("files").value="";
+ }catch(err){say("formMsg","تعذر الحفظ: "+err.message,true)}};
+function readFile(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(f)})}
 $("cancelEdit").onclick=()=>{$("visitForm").reset();$("date").value=today();editingVisit=null;activePatient=null;$("formTitle").textContent="بيانات المريض والزيارة";$("saveVisit").textContent="حفظ الزيارة";$("visitHistory").textContent="اختر مريضاً لعرض زياراته."};
+async function editPatientDetails(p){
+ if(!user)return;
+ const name=prompt("اسم المريض:",p.name||"");if(name===null)return;
+ const age=prompt("العمر:",p.age||"");if(age===null)return;
+ const gender=prompt("الجنس (ذكر/أنثى):",p.gender||"");if(gender===null)return;
+ const phone=prompt("الهاتف:",p.phone||"");if(phone===null)return;
+ if(!name.trim())return alert("اسم المريض مطلوب.");
+ p.name=name.trim();p.age=age;p.gender=gender;p.phone=phone;
+ await persist(p,"edit_patient_details");
+}
+async function toggleArchive(p){if(role!=="assistant")return;if(!confirm(p.archived?"استعادة الملف؟":"أرشفة الملف؟"))return;p.archived=!p.archived;await persist(p,p.archived?"archive_patient":"restore_patient")}
+async function removePatient(p){if(role!=="assistant")return;if(prompt("للتأكيد اكتب Patient ID: "+p.patientCode)!==p.patientCode)return;p._pendingDelete=true;p._pending=false;await putLocal(p);if(navigator.onLine)await syncNow();else setStatus("تم تسجيل طلب الحذف محلياً وسيُنفذ عند عودة الإنترنت.",true);patients=await allLocal();renderAll()}
 $("search").oninput=renderPatients;$("filter").onchange=renderPatients;$("reload").onclick=refresh;
-$("exportBtn").onclick=async()=>{const data={schemaVersion:1,exportedAt:new Date().toISOString(),patients:await allLocal()};const blob=new Blob([JSON.stringify(data)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="eye-clinic-backup-"+today()+".json";a.click();URL.revokeObjectURL(a.href);msg("backupMsg","تم إنشاء النسخة الاحتياطية لهذا الجهاز.")};
-$("importBtn").onclick=async()=>{const f=$("importFile").files[0];if(!f)return msg("backupMsg","اختر ملف النسخة الاحتياطية أولاً.",true);try{const data=JSON.parse(await f.text());if(!Array.isArray(data.patients))throw Error("تنسيق الملف غير صحيح.");for(const p of data.patients){if(!p.patientCode)continue;const old=patients.find(x=>x.patientCode===p.patientCode);if(!old||new Date(p.updatedAt||0)>new Date(old.updatedAt||0))await putLocal({...p,_pending:true})}await refresh();msg("backupMsg","تم استيراد البيانات إلى هذا الجهاز ومحاولة مزامنتها.")}catch(e){msg("backupMsg","فشل الاستيراد: "+e.message,true)}};
-$("loginForm").onsubmit=async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);msg("loginMsg","تم تسجيل الدخول.")}catch(err){msg("loginMsg","تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.",true)}};
-$("logout").onclick=()=>signOut(auth);
-window.addEventListener("online",()=>syncNow().catch(console.error));
+$("exportBtn").onclick=async()=>{const data={schemaVersion:2,exportedAt:new Date().toISOString(),patients:await allLocal()};const blob=new Blob([JSON.stringify(data)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="eye-clinic-backup-"+today()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);say("backupMsg","تم إنشاء النسخة الاحتياطية لهذا الجهاز.")};
+$("importBtn").onclick=async()=>{const f=$("importFile").files[0];if(!f)return say("backupMsg","اختر ملف النسخة الاحتياطية أولاً.",true);try{const data=JSON.parse(await f.text());if(!Array.isArray(data.patients))throw Error("تنسيق الملف غير صحيح.");for(const p of data.patients){if(!p.patientCode)continue;const old=(await allLocal()).find(x=>x.patientCode===p.patientCode);if(!old||new Date(p.updatedAt||0)>new Date(old.updatedAt||0)){p._pending=true;p._pendingAction="restore_backup";await putLocal(p)}}await refresh();say("backupMsg","تم استيراد البيانات محلياً؛ راجع حالة المزامنة والتعارضات.")}catch(e){say("backupMsg","فشل الاستيراد: "+e.message,true)}};
+$("loginForm").onsubmit=async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);say("loginMsg","تم تسجيل الدخول.")}catch(err){say("loginMsg","تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.",true)}};
+$("logout").onclick=()=>signOut(auth);window.addEventListener("online",()=>syncNow().catch(e=>setStatus("تعذرت المزامنة: "+e.message,true)));
 onAuthStateChanged(auth,async u=>{user=u;if(!u){role=null;$("login").classList.remove("hidden");$("app").classList.add("hidden");$("logout").classList.add("hidden");$("who").textContent="غير مسجل الدخول";return}
- role=ROLE[u.uid];if(!role){await signOut(auth);msg("loginMsg","هذا الحساب غير معتمد.");return}
+ role=ROLE[u.uid];if(!role){await signOut(auth);say("loginMsg","هذا الحساب غير معتمد.",true);return}
  $("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");$("who").textContent=(u.email||"")+" — "+(role==="assistant"?"المساعد":"الطبيب");
- try{const existing=await allLocal();if(!existing.length){const legacy=JSON.parse(localStorage.getItem("eyeClinicDemo")||"[]");for(const old of legacy){const code=old.patientCode||old.id||("EYE-"+uid().slice(0,8).toUpperCase());await putLocal({...old,patientCode:code,firestoreId:code,archived:false,_pending:true})}}}catch(e){console.warn("Local migration skipped",e)}
- await refresh().catch(e=>console.warn(e));});
+ try{
+  // Import legacy local-only records only when the new local database is empty.
+  let local=await allLocal();
+  if(!local.length){const legacy=JSON.parse(localStorage.getItem("eyeClinicDemo")||"[]");for(const old of legacy)await putLocal({...old,patientCode:old.patientCode||old.id||("EYE-"+uid().slice(0,8).toUpperCase()),_pending:true,archived:false})}
+  // Cloud document IDs are discovered from the collection; never assume doc ID == Patient ID.
+  if(navigator.onLine){const snap=await getDocs(collection(db,"patients"));for(const d of snap.docs){const x=d.data(),code=x.patientCode||d.id;const found=(await allLocal()).find(p=>p.patientCode===code);if(found){found.firestoreId=d.id;if(!found._pending)found._baseUpdatedAt=stampValue(x.updatedAt);await putLocal(found)}}}
+  await refresh();
+ }catch(e){setStatus("تعذر تحميل بعض البيانات: "+e.message,true)}
+});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.warn));
 </script></body></html>
