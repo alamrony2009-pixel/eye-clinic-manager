@@ -487,7 +487,7 @@ $("logout").onclick=()=>signOut(auth);$("logoutSide").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async u=>{user=u;if(!u){role=null;$("login").classList.remove("hidden");$("app").classList.add("hidden");$("logout").classList.add("hidden");$("who").textContent="غير مسجل الدخول";return}
  role=ROLE[u.uid];if(!role){await signOut(auth);say("loginMsg","هذا الحساب غير معتمد.",true);return}
  $("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");$("who").textContent=(u.email||"")+" — "+(role==="assistant"?"المساعد":"الطبيب");
- $("dashUserName").textContent="د. هبة جبريل";$("dashUserRole").textContent=role==="assistant"?"مساعد الطبيب":"طبيب العيون";
+ $("dashUserName").textContent=role==="assistant"?"المساعد":"د. هبة جبريل";$("dashUserRole").textContent=role==="assistant"?"مساعد الطبيبة":"طبيبة العيون";
  try{
   // Import legacy local-only records only when the new local database is empty.
   let local=await allLocal();
