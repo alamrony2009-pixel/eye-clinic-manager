@@ -32,7 +32,7 @@ button:hover{background:var(--g2);transform:translateY(-1px)}button.alt{backgrou
 #app{width:100%}.app-layout{max-width:1440px;margin:24px auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;padding:0 20px;direction:rtl;align-items:start}
 .sidebar{background:#fff;border:1px solid #e6eee8;border-radius:22px;padding:20px 14px;box-shadow:var(--shadow);position:sticky;top:18px;min-height:calc(100vh - 205px);display:flex;flex-direction:column;gap:7px}
 .side-brand{display:flex;align-items:center;gap:11px;padding:5px 9px 22px;border-bottom:1px solid #edf1ed;margin-bottom:9px}.brand-mark{width:42px;height:42px;border-radius:14px;background:#eaf4ec;color:var(--g);display:grid;place-items:center;font-size:24px;font-weight:bold}.side-brand b{display:block;font-size:19px;color:#203d33}.side-brand small{display:block;color:#839087;font-size:11px}
-.side-label{font-size:11px;color:#9aa79f;padding:14px 12px 4px;font-weight:bold}.side-link{width:100%;margin:0;text-align:right;display:flex;align-items:center;gap:12px;background:transparent;color:#536b5e;box-shadow:none;padding:13px 14px;border-radius:13px;font-weight:600}.side-link span{width:25px;height:25px;border-radius:8px;background:#f0f5f1;display:grid;place-items:center;font-size:17px}.side-link:hover{background:#f3f7f4;transform:none}.side-link.active,.side-link.active:hover{background:#24483e;color:#fff;box-shadow:0 5px 14px #24483e24}.side-link.active span{background:#d9ec8b;color:#24483e}.side-foot{margin-top:auto;padding:20px 10px 4px;color:#a0aaa3;font-size:11px}
+.side-label{font-size:11px;color:#9aa79f;padding:14px 12px 4px;font-weight:bold}.side-link{width:100%;margin:0;text-align:right;display:flex;align-items:center;gap:12px;background:transparent;color:#536b5e;box-shadow:none;padding:13px 14px;border-radius:13px;font-weight:600}.side-link span{width:25px;height:25px;border-radius:8px;background:#f0f5f1;display:grid;place-items:center;font-size:17px}.side-link:hover{background:#f3f7f4;transform:none}.side-link.active,.side-link.active:hover{background:#24483e;color:#fff;box-shadow:0 5px 14px #24483e24}.side-link.active span{background:#d9ec8b;color:#24483e}.side-role-label{cursor:default;opacity:.9;background:#eef5f0;color:#245747}.side-role-label:hover{background:#eef5f0;transform:none}.side-foot{margin-top:auto;padding:20px 10px 4px;color:#a0aaa3;font-size:11px}
 .workspace{min-width:0}.welcome-row{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(115deg,#fff 0%,#f2f7f2 100%);border:1px solid #e7eee8;border-radius:22px;padding:24px 28px;margin-bottom:16px;box-shadow:var(--shadow)}.welcome-kicker{font-size:12px;color:#819187}.welcome-row h1{font-size:27px;margin:3px 0;color:#203d33}.welcome-row p{margin:0;color:#839087;font-size:13px}.welcome-symbol{width:56px;height:56px;border-radius:18px;background:#e5f0e8;color:var(--g);display:grid;place-items:center;font-size:28px}
 .workspace .panel{border-radius:20px}.workspace #syncStatus{margin-bottom:15px}
 @media(max-width:850px){.app-layout{grid-template-columns:1fr;gap:12px;padding:0 12px;margin:14px auto}.sidebar{position:static;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:12px}.side-brand{grid-column:1/-1;padding-bottom:12px}.side-label,.side-foot{display:none}.side-link{font-size:13px;padding:10px 9px;justify-content:flex-start}.welcome-row{padding:18px}.welcome-row h1{font-size:22px}}
@@ -145,6 +145,55 @@ header{display:none}
 .day-review-card p{margin:3px 0;color:#65786d;font-size:12px}
 @media(max-width:620px){#dayDetailsModal{padding:8px}.day-modal-card{padding:14px;border-radius:16px;max-height:94vh}.day-modal-head h2{font-size:18px}.day-summary{gap:6px}.day-summary-card{padding:9px 5px}.day-summary-card b{font-size:21px}.day-summary-card span{font-size:10px}.day-review-summary{grid-template-columns:1fr}}
 
+
+/* ===== Mobile layout refinement: compact navigation and spacious calendar ===== */
+@media(max-width:680px){
+  .app-layout{margin:0;gap:0;padding:0;min-height:100vh}
+  .sidebar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:8px 8px 9px;width:100%;border:0;border-bottom:1px solid #dce8e1;background:rgba(255,255,255,.97);box-shadow:0 3px 12px #24483e0b}
+  .side-brand,.side-foot{display:none!important}
+  .side-link{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-width:0;min-height:48px;padding:5px 3px;margin:0;border-radius:10px;font-size:10px;line-height:1.25;text-align:center;white-space:normal;overflow-wrap:anywhere}
+  .side-link span{display:none!important}
+  .side-link.active{background:#e7f2eb;color:#245747;box-shadow:inset 0 0 0 1px #cfe2d5}
+  .workspace{padding:10px 9px 20px;width:100%}
+  #syncStatus{margin:0 0 10px!important;padding:9px 11px;border-radius:12px;font-size:11px}
+  .dash-topbar{padding:2px 3px 10px;margin-bottom:10px;gap:8px}
+  .dash-user{gap:9px;font-size:17px}
+  .dash-avatar{width:40px;height:40px}
+  .dash-user small{font-size:10px}
+  .dash-notice{width:38px;height:38px;font-size:18px}
+  .dash-summary{gap:7px;margin:10px 0 12px}
+  .dash-stat{min-height:76px;padding:9px 10px;border-radius:13px}
+  .dash-stat-label{font-size:11px;line-height:1.35}
+  .dash-stat-value{font-size:25px;margin-top:2px}
+  .dash-stat-icon{font-size:21px}
+  .calendar-shell{padding:11px 8px 9px;border-radius:16px}
+  .calendar-toolbar{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px}
+  .calendar-month{font-size:16px;gap:5px;white-space:nowrap}
+  .calendar-month button{min-width:31px;padding:6px 8px;font-size:14px}
+  .calendar-today{font-size:11px;padding:7px 9px;white-space:nowrap}
+  .calendar-day{min-height:88px;padding:5px 3px}
+  .calendar-day-number{font-size:14px;margin-bottom:4px}
+  .calendar-day.today .calendar-day-number{margin:-5px -3px 5px;padding:4px 5px}
+  .calendar-weekday{font-size:10px;padding:8px 1px}
+  .calendar-event{font-size:9px;line-height:1.25;padding:4px 3px;gap:2px;border-radius:7px}
+  .calendar-event .event-icon{display:none}
+  .calendar-more{font-size:9px;padding:1px 2px}
+  .calendar-footer{padding:10px 2px 2px;gap:7px}
+  .calendar-legend{font-size:10px;gap:8px}
+  .legend-item{gap:4px}
+  .legend-dot{width:9px;height:9px}
+  #calendarHint{font-size:10px}
+}
+@media(max-width:380px){
+  .side-link{font-size:9px;min-height:46px}
+  .workspace{padding-left:7px;padding-right:7px}
+  .dash-stat{padding:8px 7px}
+  .dash-stat-label{font-size:10px}
+  .calendar-day{min-height:82px}
+  .calendar-month{font-size:14px}
+  .calendar-today{font-size:10px;padding:6px 7px}
+}
+
 </style>
 </head>
 <body>
@@ -164,8 +213,7 @@ header{display:none}
   <button class="side-link" data-tab="patients"><span>▦</span> المرضى السابقون</button>
   <button class="side-link" data-tab="appointments"><span>▣</span> المراجعات والمواعيد</button>
   <button class="side-link" data-tab="backup"><span>⤓</span> النسخ الاحتياطي</button>
-  <button class="side-link" id="accountInfo" type="button"><span>●</span> معلومات الحساب</button>
-  <button class="side-link" id="logoutSide" type="button"><span>⇥</span> تسجيل الخروج</button>
+  <div class="side-link side-role-label" id="sideRoleLabel" aria-live="polite"><span>●</span> المساعد</div>
   <div class="side-foot">نظام سجلات عيادة العيون</div>
 </aside>
 <div class="workspace">
@@ -483,11 +531,11 @@ $("search").oninput=renderPatients;$("archivedSearch").oninput=renderPatients;$(
 $("exportBtn").onclick=async()=>{const data={schemaVersion:2,exportedAt:new Date().toISOString(),patients:await allLocal()};const blob=new Blob([JSON.stringify(data)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="eye-clinic-backup-"+today()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);say("backupMsg","تم إنشاء النسخة الاحتياطية لهذا الجهاز.")};
 $("importBtn").onclick=async()=>{const f=$("importFile").files[0];if(!f)return say("backupMsg","اختر ملف النسخة الاحتياطية أولاً.",true);try{const data=JSON.parse(await f.text());if(!Array.isArray(data.patients))throw Error("تنسيق الملف غير صحيح.");for(const p of data.patients){if(!p.patientCode)continue;const old=(await allLocal()).find(x=>x.patientCode===p.patientCode);if(!old||new Date(p.updatedAt||0)>new Date(old.updatedAt||0)){p._pending=true;p._pendingAction="restore_backup";await putLocal(p)}}await refresh();say("backupMsg","تم استيراد البيانات محلياً؛ راجع حالة المزامنة والتعارضات.")}catch(e){say("backupMsg","فشل الاستيراد: "+e.message,true)}};
 $("loginForm").onsubmit=async e=>{e.preventDefault();try{const persistence=$("rememberLogin").checked?browserLocalPersistence:browserSessionPersistence;await setPersistence(auth,persistence);await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("password").value="";say("loginMsg",$("rememberLogin").checked?"تم تسجيل الدخول وسيبقى الحساب مسجلاً على هذا الجهاز.":"تم تسجيل الدخول لهذه الجلسة فقط.")}catch(err){say("loginMsg","تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.",true)}};
-$("logout").onclick=()=>signOut(auth);$("logoutSide").onclick=()=>signOut(auth);$("accountInfo").onclick=()=>alert("الحساب: "+(user?.email||"")+"\nالدور: "+(role==="assistant"?"مساعد الطبيب":"طبيب العيون"));window.addEventListener("online",()=>syncNow().catch(e=>setStatus("تعذرت المزامنة: "+e.message,true)));
+$("logout").onclick=()=>signOut(auth);window.addEventListener("online",()=>syncNow().catch(e=>setStatus("تعذرت المزامنة: "+e.message,true)));
 onAuthStateChanged(auth,async u=>{user=u;if(!u){role=null;$("login").classList.remove("hidden");$("app").classList.add("hidden");$("logout").classList.add("hidden");$("who").textContent="غير مسجل الدخول";return}
  role=ROLE[u.uid];if(!role){await signOut(auth);say("loginMsg","هذا الحساب غير معتمد.",true);return}
  $("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");$("who").textContent=(u.email||"")+" — "+(role==="assistant"?"المساعد":"الطبيب");
- $("dashUserName").textContent=role==="assistant"?"المساعد":"د. هبة جبريل";$("dashUserRole").textContent=role==="assistant"?"مساعد الطبيبة":"طبيبة العيون";
+ $("dashUserName").textContent=role==="assistant"?"المساعد":"د. هبة جبريل";$("dashUserRole").textContent=role==="assistant"?"مساعد الطبيبة":"طبيبة العيون";$("sideRoleLabel").innerHTML="<span>●</span> "+(role==="assistant"?"المساعد":"الطبيبة");
  try{
   // Import legacy local-only records only when the new local database is empty.
   let local=await allLocal();
