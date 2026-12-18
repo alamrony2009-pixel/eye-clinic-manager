@@ -44,7 +44,7 @@ body{background:#f4f8f7}
 header{display:none}
 .app-layout{max-width:1600px;margin:0 auto;padding:0;grid-template-columns:235px minmax(0,1fr);gap:0;min-height:100vh;background:#f8fbfa}
 .sidebar{grid-column:1;grid-row:1;border:0;border-radius:0;box-shadow:none;border-left:1px solid #e6eeea;background:linear-gradient(180deg,#fff 0%,#f7fbf8 100%);padding:24px 16px;min-height:100vh;top:0}
-.side-brand{justify-content:center;flex-direction:column;text-align:center;padding:8px 8px 28px;gap:7px;border:0}
+.side-brand{justify-content:center;flex-direction:row;text-align:center;padding:12px 8px 22px;gap:0;border:0}
 .brand-mark{width:66px;height:66px;border-radius:50%;font-size:38px;background:#e6f2eb;color:#176b55;position:relative}
 .brand-mark:after{content:'◉';position:absolute;font-size:27px;color:#176b55}
 .side-brand b{font-size:25px}.side-brand small{font-size:13px}
@@ -92,6 +92,59 @@ header{display:none}
 @media(max-width:680px){.app-layout{display:flex;flex-direction:column}.sidebar{width:100%;min-height:0;position:static;display:flex;flex-direction:row;flex-wrap:wrap;padding:10px;gap:5px;border-bottom:1px solid #e6eeea}.side-brand{display:none}.side-link{width:auto;flex:1 1 30%;justify-content:center;text-align:center;min-height:42px;padding:8px 6px;font-size:12px;gap:4px}.side-link span{display:none}.side-foot{display:none}.workspace{width:100%;padding:12px 9px 20px}.dash-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.dash-stat{padding:10px 8px;min-height:82px;border-radius:13px}.dash-stat-label{font-size:11px}.dash-stat-value{font-size:24px}.dash-stat-icon{font-size:23px}.calendar-shell{padding:9px;border-radius:15px}.calendar-month{font-size:17px}.calendar-day{min-height:75px;padding:5px 3px}.calendar-day-number{font-size:14px}.calendar-event{font-size:10px;padding:4px 3px;gap:3px;border-radius:8px}.calendar-event .event-icon{font-size:12px}.calendar-weekday{font-size:11px;padding:9px 2px}.calendar-legend{font-size:11px;gap:9px}.calendar-footer{align-items:flex-start}.calendar-toolbar{gap:6px}.calendar-today,.calendar-month button{font-size:12px;padding:7px 9px;min-width:34px}}
 @media(max-width:390px){.calendar-day{min-height:64px}.calendar-event{font-size:9px}.calendar-event .event-icon{display:none}.calendar-month{font-size:15px}}
 
+
+/* ===== Refined eye-clinic identity and day details ===== */
+.brand-mark{font-size:0!important;background:linear-gradient(145deg,#e8f5ee,#d4e9de)!important;box-shadow:inset 0 0 0 1px #c6dfd1,0 5px 14px #315b5014}
+.brand-mark:after{content:none!important}
+.brand-mark svg{width:48px;height:48px;display:block}
+.dash-avatar{font-size:0;overflow:hidden;background:linear-gradient(145deg,#e7f4ee,#d3e9df)}
+.dash-avatar svg{width:31px;height:31px;display:block}
+/* Decorative page headers for all secondary sections */
+.panel:not(#dashboard)>h3,.panel:not(#dashboard) .card>h3{
+ position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:12px;
+ padding:15px 18px;margin:0 0 18px;border-radius:14px;
+ color:#245447;background:linear-gradient(105deg,#f7fbf8 0%,#eaf4ee 72%,#e2f0e8 100%);
+ border:1px solid #dcebe1;border-bottom:3px solid #9bbfac;
+}
+.panel:not(#dashboard)>h3:before,.panel:not(#dashboard) .card>h3:before{
+ content:"";width:34px;height:34px;flex:0 0 34px;border-radius:50%;
+ background:#dceee4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M4 24s7-12 20-12 20 12 20 12-7 12-20 12S4 24 4 24Z' fill='none' stroke='%23216b5b' stroke-width='3'/%3E%3Ccircle cx='24' cy='24' r='8' fill='none' stroke='%23216b5b' stroke-width='3'/%3E%3Ccircle cx='24' cy='24' r='3' fill='%23216b5b'/%3E%3C/svg%3E") center/25px no-repeat;
+}
+.panel:not(#dashboard)>h3:after,.panel:not(#dashboard) .card>h3:after{
+ content:"";position:absolute;z-index:-1;left:12px;top:-27px;width:125px;height:85px;opacity:.38;
+ background:radial-gradient(ellipse at 80% 70%,transparent 43%,#a9cdb8 44%,transparent 46%),radial-gradient(ellipse at 35% 35%,transparent 43%,#b9d8c5 44%,transparent 46%);
+ transform:rotate(-18deg)
+}
+#dayDetailsModal{position:fixed;inset:0;z-index:1000;background:#102b2370;display:none;align-items:center;justify-content:center;padding:18px}
+#dayDetailsModal.open{display:flex}
+.day-modal-card{width:min(900px,100%);max-height:min(88vh,900px);overflow:auto;background:#fff;border:1px solid #dce9e1;border-radius:22px;box-shadow:0 24px 80px #102b2350;padding:22px}
+.day-modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:4px 2px 16px;margin-bottom:16px;border-bottom:1px solid #e7efea;background:linear-gradient(110deg,#fff,#f1f8f3);border-radius:13px}
+.day-modal-head h2{margin:0 0 4px;color:#245447;font-size:22px}
+.day-modal-close{width:40px;height:40px;padding:0;margin:0;border-radius:50%;background:#edf4ef;color:#315b50;font-size:23px;box-shadow:none}
+.day-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.day-summary-card{padding:12px;border-radius:13px;text-align:center;border:1px solid transparent}
+.day-summary-card.exam{background:var(--cal-blue);color:var(--cal-blue-ink);border-color:#c9e1f0}
+.day-summary-card.review{background:var(--cal-green);color:var(--cal-green-ink);border-color:#cce6d4}
+.day-summary-card.overdue{background:var(--cal-orange);color:var(--cal-orange-ink);border-color:#f1dfc5}
+.day-summary-card b{display:block;font-size:25px;line-height:1.3}
+.day-summary-card span{font-size:12px;font-weight:700}
+.day-section-title{font-size:16px;color:#315b50;margin:18px 0 9px}
+.day-table-wrap{overflow-x:auto;border:1px solid #e3ebe6;border-radius:13px}
+.day-table{width:100%;border-collapse:collapse;min-width:580px;font-size:13px}
+.day-table th{background:#216b5b;color:white;text-align:right;padding:11px 10px;white-space:nowrap}
+.day-table td{padding:10px;border-top:1px solid #e8efeb;vertical-align:top}
+.day-table tr:nth-child(even) td{background:#f8fbf9}
+.day-type{display:inline-block;padding:4px 9px;border-radius:20px;font-weight:700;font-size:11px;white-space:nowrap}
+.day-type.exam{background:var(--cal-blue);color:var(--cal-blue-ink)}.day-type.review{background:var(--cal-green);color:var(--cal-green-ink)}.day-type.overdue{background:var(--cal-orange);color:var(--cal-orange-ink)}
+.day-open-patient{margin:0;padding:6px 10px;font-size:12px;white-space:nowrap}
+.day-empty{padding:24px;text-align:center;color:#829188;background:#f8fbf9;border-radius:12px}
+.day-review-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.day-review-card{border:1px solid #e2ebe5;border-right:4px solid #319166;border-radius:12px;padding:12px;background:#fbfdfb}
+.day-review-card.overdue{border-right-color:#d99539;background:#fffaf3}
+.day-review-card b{display:block;color:#294c3f;margin-bottom:5px}
+.day-review-card p{margin:3px 0;color:#65786d;font-size:12px}
+@media(max-width:620px){#dayDetailsModal{padding:8px}.day-modal-card{padding:14px;border-radius:16px;max-height:94vh}.day-modal-head h2{font-size:18px}.day-summary{gap:6px}.day-summary-card{padding:9px 5px}.day-summary-card b{font-size:21px}.day-summary-card span{font-size:10px}.day-review-summary{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -105,7 +158,7 @@ header{display:none}
 <section id="app" class="hidden">
 <div class="app-layout">
 <aside class="sidebar">
-  <div class="side-brand"><span class="brand-mark">✚</span><div><b>عيادتي</b><small>إدارة عيادة العيون</small></div></div>
+  <div class="side-brand"><span class="brand-mark" aria-label="شعار العين"><svg viewBox="0 0 64 64" role="img" aria-label="رمز عين"><path d="M5 32S15 15 32 15s27 17 27 17S49 49 32 49 5 32 5 32Z" fill="none" stroke="#216b5b" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="11" fill="#d7ebe0" stroke="#216b5b" stroke-width="3"/><circle cx="32" cy="32" r="5" fill="#216b5b"/><path d="M36 23l3-5" stroke="#78a98d" stroke-width="3" stroke-linecap="round"/></svg></span></div>
   <button class="side-link active" data-tab="dashboard"><span>⌂</span> الرئيسية</button>
   <button class="side-link" data-tab="visit"><span>＋</span> مريض / زيارة جديدة</button>
   <button class="side-link" data-tab="patients"><span>▦</span> المرضى السابقون</button>
@@ -119,7 +172,7 @@ header{display:none}
 <div class="welcome-row"><div><div class="welcome-kicker">مرحباً بك في</div><h1 id="pageHeading">الرئيسية</h1><p>إدارة ملفات المرضى والزيارات والمراجعات من مكان واحد.</p></div><div class="welcome-symbol">✚</div></div>
 <div id="syncStatus" class="msg">جارٍ التحقق من الاتصال...</div>
 <section id="dashboard" class="panel">
- <div class="dash-topbar"><div class="dash-user"><div class="dash-avatar">◉</div><div><span id="dashUserName">حساب الطبيب</span><small id="dashUserRole">طبيب العيون</small></div></div><button class="dash-notice" type="button" title="التنبيهات" onclick="document.querySelector('[data-tab=appointments]').click()">♟</button></div>
+ <div class="dash-topbar"><div class="dash-user"><div class="dash-avatar" aria-label="شعار العيون"><svg viewBox="0 0 48 48" role="img" aria-label="عين"><path d="M3 24S11 10 24 10s21 14 21 14-8 14-21 14S3 24 3 24Z" fill="none" stroke="#216b5b" stroke-width="3"/><circle cx="24" cy="24" r="9" fill="#cfe7da" stroke="#216b5b" stroke-width="2.5"/><circle cx="24" cy="24" r="4" fill="#216b5b"/></svg></div><div><span id="dashUserName">حساب الطبيب</span><small id="dashUserRole">طبيب العيون</small></div></div><button class="dash-notice" type="button" title="التنبيهات" onclick="document.querySelector('[data-tab=appointments]').click()">♟</button></div>
  <div class="dash-summary">
   <div class="dash-stat total"><div><div class="dash-stat-label">مجموع المرضى</div><div class="dash-stat-value" id="statPatients">0</div></div><div class="dash-stat-icon">✓</div></div>
   <div class="dash-stat today"><div><div class="dash-stat-label">كشف اليوم</div><div class="dash-stat-value" id="statToday">0</div></div><div class="dash-stat-icon">◉</div></div>
@@ -167,6 +220,20 @@ header{display:none}
 <button id="exportBtn">تصدير نسخة احتياطية JSON</button><div class="field"><label>استعادة نسخة احتياطية JSON</label><input id="importFile" type="file" accept="application/json"></div><button id="importBtn">استعادة البيانات</button>
 <p class="muted">الاستعادة تدمج حسب Patient ID. لا تستعد نسخة قديمة فوق بيانات أحدث إلا بعد التأكد منها.</p><div id="backupMsg" class="msg hidden"></div></section>
 </div>
+</div>
+<div id="dayDetailsModal" role="dialog" aria-modal="true" aria-labelledby="dayModalTitle">
+ <div class="day-modal-card">
+  <div class="day-modal-head"><div><h2 id="dayModalTitle">تفاصيل اليوم</h2><div id="dayModalSubtitle" class="muted"></div></div><button type="button" class="day-modal-close" id="closeDayModal" aria-label="إغلاق">×</button></div>
+  <div class="day-summary">
+   <div class="day-summary-card exam"><b id="dayExamCount">0</b><span>حالات كشف</span></div>
+   <div class="day-summary-card review"><b id="dayReviewCount">0</b><span>مراجعات</span></div>
+   <div class="day-summary-card overdue"><b id="dayOverdueCount">0</b><span>مراجعات متأخرة</span></div>
+  </div>
+  <h3 class="day-section-title">جدول الحالات في هذا اليوم</h3>
+  <div id="dayCasesTable"></div>
+  <h3 class="day-section-title">ملخص حالات المراجعة</h3>
+  <div id="dayReviewSummary"></div>
+ </div>
 </div>
 </section></main>
 <script type="module">
@@ -255,11 +322,58 @@ function renderPatients(){
 function renderAll(){renderPatients();renderAppointments();fillSelect();renderCalendar()}
 let calendarCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 const isoDate=d=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return `${y}-${m}-${day}`};
-function calendarEvents(){const map=new Map();const add=(date,item)=>{if(!date)return;if(!map.has(date))map.set(date,[]);map.get(date).push(item)};
- for(const p of patients){if(p.archived||p._deleted||p._pendingDelete)continue;for(const v of p.visits||[]){if(v.date)add(v.date,{p,v,type:"exam"});if(v.reviewDate)add(v.reviewDate,{p,v,type:v.reviewDate<today()?"overdue":"review"})}}
+function isReviewCompleted(p,reviewDate,sourceVisitId){
+ return (p.visits||[]).some(v=>v.visitId!==sourceVisitId&&v.date&&v.date>=reviewDate);
+}
+function calendarEvents(){
+ const map=new Map();const add=(date,item)=>{if(!date)return;if(!map.has(date))map.set(date,[]);map.get(date).push(item)};
+ for(const p of patients){if(p.archived||p._deleted||p._pendingDelete)continue;for(const v of p.visits||[]){
+  if(v.date)add(v.date,{p,v,type:"exam"});
+  if(v.reviewDate){const completed=isReviewCompleted(p,v.reviewDate,v.visitId);const overdue=v.reviewDate<today()&&!completed;add(v.reviewDate,{p,v,type:overdue?"overdue":"review",completed});}
+ }}
  return map;
 }
-function openCalendarEvent(item){if(!item?.p||!item?.v)return;editVisit(item.p,item.v.visitId);}
+function openCalendarEvent(item){if(!item?.p||!item?.v)return;editVisit(item.p,item.v.visitId);closeDayDetails();}
+function openDayDetails(date,items){
+ const d=new Date(date+"T12:00:00");
+ $("dayModalTitle").textContent=new Intl.DateTimeFormat("ar-LY",{dateStyle:"full"}).format(d);
+ $("dayModalSubtitle").textContent=`${items.length} حالة مسجلة في هذا اليوم`;
+ const exams=items.filter(x=>x.type==="exam"),reviews=items.filter(x=>x.type!=="exam"),overdue=reviews.filter(x=>x.type==="overdue");
+ $("dayExamCount").textContent=String(exams.length);$("dayReviewCount").textContent=String(reviews.length);$("dayOverdueCount").textContent=String(overdue.length);
+ const host=$("dayCasesTable");host.innerHTML="";
+ if(!items.length){host.innerHTML='<div class="day-empty">لا توجد حالات مسجلة في هذا اليوم.</div>'}
+ else{
+  const wrap=document.createElement("div");wrap.className="day-table-wrap";const table=document.createElement("table");table.className="day-table";
+  const thead=document.createElement("thead"),hr=document.createElement("tr");
+  ["المريض / الرقم التعريفي","نوع الحالة","مكان الزيارة","التشخيص / الشكوى","الإجراء"].forEach(t=>{const th=document.createElement("th");th.textContent=t;hr.append(th)});thead.append(hr);table.append(thead);
+  const tbody=document.createElement("tbody");
+  items.forEach(item=>{
+   const tr=document.createElement("tr"),p=item.p,v=item.v;
+   const patient=document.createElement("td");patient.textContent=`${p.name||"بدون اسم"} — ${p.patientCode||"دون رقم"}`;
+   const type=document.createElement("td"),badge=document.createElement("span");badge.className="day-type "+item.type;badge.textContent=item.type==="exam"?"كشف":item.type==="overdue"?"مراجعة متأخرة":"مراجعة";type.append(badge);
+   const loc=document.createElement("td");loc.textContent=item.type==="exam"?(v.location||"غير محدد"):(v.reviewLocation||"غير محدد");
+   const detail=document.createElement("td");detail.textContent=item.type==="exam"?(v.diagnosis||v.complaint||"—"):(v.reviewReason||v.diagnosis||"سبب المراجعة غير مسجل");
+   const action=document.createElement("td"),btnOpen=document.createElement("button");btnOpen.type="button";btnOpen.className="day-open-patient";btnOpen.textContent="فتح الزيارة";btnOpen.addEventListener("click",()=>openCalendarEvent(item));action.append(btnOpen);
+   tr.append(patient,type,loc,detail,action);tbody.append(tr);
+  });
+  table.append(tbody);wrap.append(table);host.append(wrap);
+ }
+ const reviewHost=$("dayReviewSummary");reviewHost.innerHTML="";
+ if(!reviews.length){reviewHost.innerHTML='<div class="day-empty">لا توجد مواعيد مراجعة في هذا اليوم.</div>'}
+ else{
+  const cards=document.createElement("div");cards.className="day-review-summary";
+  reviews.forEach(item=>{
+   const card=document.createElement("div");card.className="day-review-card"+(item.type==="overdue"?" overdue":"");
+   const name=document.createElement("b");name.textContent=`${item.p.name||"بدون اسم"} · ${item.p.patientCode||"دون رقم"}`;
+   const reason=document.createElement("p");reason.textContent="سبب المراجعة: "+(item.v.reviewReason||"غير مسجل");
+   const place=document.createElement("p");place.textContent="مكان المراجعة: "+(item.v.reviewLocation||"غير محدد");
+   const status=document.createElement("p");status.textContent=item.type==="overdue"?"الحالة: موعد متأخر ولم تسجل مراجعة لاحقة":"الحالة: موعد مراجعة";
+   card.append(name,reason,place,status);cards.append(card);
+  });reviewHost.append(cards);
+ }
+ $("dayDetailsModal").classList.add("open");document.body.style.overflow="hidden";
+}
+function closeDayDetails(){$("dayDetailsModal")?.classList.remove("open");document.body.style.overflow="";}
 function renderCalendar(){
  const grid=$("calendarGrid");if(!grid)return;
  const active=patients.filter(p=>!p.archived&&!p._deleted&&!p._pendingDelete);
@@ -267,7 +381,7 @@ function renderCalendar(){
  for(const p of active)for(const v of p.visits||[]){
   if(v.date===todayStr)examsToday++;
   if(v.reviewDate===todayStr)reviewsToday++;
-  if(v.reviewDate&&v.reviewDate>todayStr)futureReviews++;
+  if(v.reviewDate&&v.reviewDate>todayStr&&!isReviewCompleted(p,v.reviewDate,v.visitId))futureReviews++;
  }
  $("statPatients").textContent=String(active.length);$("statToday").textContent=String(examsToday);$("statTodayReviews").textContent=String(reviewsToday);$("statReviews").textContent=String(futureReviews);
  const monthName=new Intl.DateTimeFormat("ar-LY",{month:"long",year:"numeric"}).format(calendarCursor);$("monthTitle").textContent=monthName;
@@ -283,9 +397,12 @@ function renderCalendar(){
   items.slice(0,3).forEach(item=>{const b=document.createElement("button");b.type="button";b.className="calendar-event "+item.type;b.title=(item.type==="exam"?"كشف: ":item.type==="overdue"?"مراجعة متأخرة: ":"مراجعة: ")+item.p.name;
    const icon=document.createElement("span");icon.className="event-icon";icon.textContent=item.type==="exam"?"◉":"⟳";const name=document.createElement("span");name.textContent=item.p.name||"مريض";b.append(icon,name);b.addEventListener("click",e=>{e.stopPropagation();openCalendarEvent(item)});list.append(b)});
   if(items.length>3){const more=document.createElement("div");more.className="calendar-more";more.textContent=`+${items.length-3} أخرى`;list.append(more)}
-  cell.append(list);cell.addEventListener("click",()=>{grid.querySelectorAll(".calendar-day.selected").forEach(x=>x.classList.remove("selected"));cell.classList.add("selected");$("calendarHint").textContent=new Intl.DateTimeFormat("ar-LY",{dateStyle:"full"}).format(d)});grid.append(cell);
+  cell.append(list);cell.addEventListener("click",()=>{grid.querySelectorAll(".calendar-day.selected").forEach(x=>x.classList.remove("selected"));cell.classList.add("selected");$("calendarHint").textContent=new Intl.DateTimeFormat("ar-LY",{dateStyle:"full"}).format(d);openDayDetails(key,events.get(key)||[])});grid.append(cell);
  }
 }
+$("closeDayModal").onclick=closeDayDetails;
+$("dayDetailsModal").addEventListener("click",e=>{if(e.target.id==="dayDetailsModal")closeDayDetails()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDayDetails()});
 $("monthPrev").onclick=()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()-1,1);renderCalendar()};
 $("monthNext").onclick=()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+1,1);renderCalendar()};
 $("calendarToday").onclick=()=>{const d=new Date();calendarCursor=new Date(d.getFullYear(),d.getMonth(),1);renderCalendar();const cell=$("calendarGrid").querySelector(`[data-date="${today()}"]`);if(cell)cell.classList.add("selected")};
