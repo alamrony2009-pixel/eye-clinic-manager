@@ -63,9 +63,9 @@ header{display:none}
 .dash-user small{display:block;color:#75877e;font-size:11px;font-weight:400}
 .dash-notice{width:42px;height:42px;border:0;border-radius:50%;background:#e9f3ed;color:#1c6853;font-size:21px;position:relative}
 .dash-notice:after{content:'';position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:#d94d4d;border:2px solid white}
-.dash-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0 18px}
+.dash-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:14px 0 18px}
 .dash-stat{border:1px solid #e7eee9;border-radius:18px;padding:15px 18px;min-height:98px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 16px #1b4a3510}
-.dash-stat.total{background:#eaf5ee;color:#176b49}.dash-stat.today{background:#e8f3fb;color:#1c5d91}.dash-stat.future{background:#fff5e7;color:#a76b19}
+.dash-stat.total{background:#eaf5ee;color:#176b49}.dash-stat.today{background:#e8f3fb;color:#1c5d91}.dash-stat.review-today{background:#e6f3f0;color:#176b60}.dash-stat.future{background:#fff5e7;color:#a76b19}
 .dash-stat-label{font-size:15px;font-weight:700}.dash-stat-value{font-size:31px;font-weight:800;line-height:1.2;margin-top:3px}.dash-stat-icon{font-size:33px;opacity:.82}
 .calendar-shell{background:#fff;border:1px solid #e5ece8;border-radius:22px;padding:17px 17px 12px;box-shadow:0 8px 28px #1d48320d}
 .calendar-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
@@ -88,8 +88,8 @@ header{display:none}
 .legend-item{display:flex;align-items:center;gap:7px}.legend-dot{width:13px;height:13px;border-radius:50%;display:inline-block}.legend-dot.exam{background:#3492c7}.legend-dot.review{background:#258c5b}.legend-dot.overdue{background:#e6a13d}
 .calendar-empty{padding:25px;text-align:center;color:#829188}
 #patients,#visit,#appointments,#backup{margin-top:16px}
-@media(max-width:900px){.app-layout{grid-template-columns:190px minmax(0,1fr)}.workspace{padding:16px}.calendar-day{min-height:94px}.calendar-event{font-size:11px;padding:5px}}
-@media(max-width:680px){.app-layout{display:flex;flex-direction:column}.sidebar{width:100%;min-height:0;position:static;display:flex;flex-direction:row;flex-wrap:wrap;padding:10px;gap:5px;border-bottom:1px solid #e6eeea}.side-brand{display:none}.side-link{width:auto;flex:1 1 30%;justify-content:center;text-align:center;min-height:42px;padding:8px 6px;font-size:12px;gap:4px}.side-link span{display:none}.side-foot{display:none}.workspace{width:100%;padding:12px 9px 20px}.dash-summary{gap:7px}.dash-stat{padding:10px 8px;min-height:82px;border-radius:13px}.dash-stat-label{font-size:11px}.dash-stat-value{font-size:24px}.dash-stat-icon{font-size:23px}.calendar-shell{padding:9px;border-radius:15px}.calendar-month{font-size:17px}.calendar-day{min-height:75px;padding:5px 3px}.calendar-day-number{font-size:14px}.calendar-event{font-size:10px;padding:4px 3px;gap:3px;border-radius:8px}.calendar-event .event-icon{font-size:12px}.calendar-weekday{font-size:11px;padding:9px 2px}.calendar-legend{font-size:11px;gap:9px}.calendar-footer{align-items:flex-start}.calendar-toolbar{gap:6px}.calendar-today,.calendar-month button{font-size:12px;padding:7px 9px;min-width:34px}}
+@media(max-width:900px){.app-layout{grid-template-columns:190px minmax(0,1fr)}.workspace{padding:16px}.dash-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.calendar-day{min-height:94px}.calendar-event{font-size:11px;padding:5px}}
+@media(max-width:680px){.app-layout{display:flex;flex-direction:column}.sidebar{width:100%;min-height:0;position:static;display:flex;flex-direction:row;flex-wrap:wrap;padding:10px;gap:5px;border-bottom:1px solid #e6eeea}.side-brand{display:none}.side-link{width:auto;flex:1 1 30%;justify-content:center;text-align:center;min-height:42px;padding:8px 6px;font-size:12px;gap:4px}.side-link span{display:none}.side-foot{display:none}.workspace{width:100%;padding:12px 9px 20px}.dash-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.dash-stat{padding:10px 8px;min-height:82px;border-radius:13px}.dash-stat-label{font-size:11px}.dash-stat-value{font-size:24px}.dash-stat-icon{font-size:23px}.calendar-shell{padding:9px;border-radius:15px}.calendar-month{font-size:17px}.calendar-day{min-height:75px;padding:5px 3px}.calendar-day-number{font-size:14px}.calendar-event{font-size:10px;padding:4px 3px;gap:3px;border-radius:8px}.calendar-event .event-icon{font-size:12px}.calendar-weekday{font-size:11px;padding:9px 2px}.calendar-legend{font-size:11px;gap:9px}.calendar-footer{align-items:flex-start}.calendar-toolbar{gap:6px}.calendar-today,.calendar-month button{font-size:12px;padding:7px 9px;min-width:34px}}
 @media(max-width:390px){.calendar-day{min-height:64px}.calendar-event{font-size:9px}.calendar-event .event-icon{display:none}.calendar-month{font-size:15px}}
 
 </style>
@@ -123,6 +123,7 @@ header{display:none}
  <div class="dash-summary">
   <div class="dash-stat total"><div><div class="dash-stat-label">مجموع المرضى</div><div class="dash-stat-value" id="statPatients">0</div></div><div class="dash-stat-icon">✓</div></div>
   <div class="dash-stat today"><div><div class="dash-stat-label">كشف اليوم</div><div class="dash-stat-value" id="statToday">0</div></div><div class="dash-stat-icon">◉</div></div>
+  <div class="dash-stat review-today"><div><div class="dash-stat-label">مراجعات اليوم</div><div class="dash-stat-value" id="statTodayReviews">0</div></div><div class="dash-stat-icon">↻</div></div>
   <div class="dash-stat future"><div><div class="dash-stat-label">مراجعات قادمة</div><div class="dash-stat-value" id="statReviews">0</div></div><div class="dash-stat-icon">▣</div></div>
  </div>
  <div class="calendar-shell">
@@ -262,9 +263,13 @@ function openCalendarEvent(item){if(!item?.p||!item?.v)return;editVisit(item.p,i
 function renderCalendar(){
  const grid=$("calendarGrid");if(!grid)return;
  const active=patients.filter(p=>!p.archived&&!p._deleted&&!p._pendingDelete);
- const todayStr=today();let examsToday=0,futureReviews=0;
- for(const p of active)for(const v of p.visits||[]){if(v.date===todayStr)examsToday++;if(v.reviewDate&&v.reviewDate>=todayStr)futureReviews++}
- $("statPatients").textContent=String(active.length);$("statToday").textContent=String(examsToday);$("statReviews").textContent=String(futureReviews);
+ const todayStr=today();let examsToday=0,reviewsToday=0,futureReviews=0;
+ for(const p of active)for(const v of p.visits||[]){
+  if(v.date===todayStr)examsToday++;
+  if(v.reviewDate===todayStr)reviewsToday++;
+  if(v.reviewDate&&v.reviewDate>todayStr)futureReviews++;
+ }
+ $("statPatients").textContent=String(active.length);$("statToday").textContent=String(examsToday);$("statTodayReviews").textContent=String(reviewsToday);$("statReviews").textContent=String(futureReviews);
  const monthName=new Intl.DateTimeFormat("ar-LY",{month:"long",year:"numeric"}).format(calendarCursor);$("monthTitle").textContent=monthName;
  const days=["السبت","الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"];
  grid.innerHTML=days.map(d=>`<div class="calendar-weekday">${d}</div>`).join("");
@@ -365,7 +370,7 @@ $("logout").onclick=()=>signOut(auth);$("logoutSide").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async u=>{user=u;if(!u){role=null;$("login").classList.remove("hidden");$("app").classList.add("hidden");$("logout").classList.add("hidden");$("who").textContent="غير مسجل الدخول";return}
  role=ROLE[u.uid];if(!role){await signOut(auth);say("loginMsg","هذا الحساب غير معتمد.",true);return}
  $("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");$("who").textContent=(u.email||"")+" — "+(role==="assistant"?"المساعد":"الطبيب");
- $("dashUserName").textContent=(u.displayName||u.email||"حساب العيادة").split("@")[0];$("dashUserRole").textContent=role==="assistant"?"مساعد الطبيب":"طبيب العيون";
+ $("dashUserName").textContent="د. هبة جبريل";$("dashUserRole").textContent=role==="assistant"?"مساعد الطبيب":"طبيب العيون";
  try{
   // Import legacy local-only records only when the new local database is empty.
   let local=await allLocal();
