@@ -199,9 +199,10 @@ header{display:none}
 }
 
 /* Approved dashboard shortcuts and previous-patients page */
-.dashboard-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 8px}
-.dashboard-action{min-width:0;min-height:112px;margin:0;padding:16px 10px;border:1px solid #dce9e1;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:800;box-shadow:0 5px 16px #24483e10;white-space:normal}
+.dashboard-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.dashboard-action{min-width:0;min-height:106px;margin:0;padding:13px 8px;border:1px solid #dce9e1;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:800;box-shadow:0 5px 16px #24483e10;white-space:normal}
 .dashboard-action .action-icon,.hub-action .action-icon{font-size:29px;line-height:1}
+.dashboard-action.home-action{background:linear-gradient(145deg,#e8f4ed,#d6eadd);color:#245747;border-color:#c5e1d0}
 .dashboard-action.new-patient{background:linear-gradient(145deg,#e9f6ee,#d8eee1);color:#245747;border-color:#c5e1d0}
 .dashboard-action.previous-patients{background:linear-gradient(145deg,#f0e9fb,#e4d9f5);color:#59417e;border-color:#d5c5ed}
 .dashboard-action.backup-action{background:linear-gradient(145deg,#fff4df,#ffe5b7);color:#875719;border-color:#f1d39d}
@@ -215,8 +216,8 @@ header{display:none}
  .sidebar .side-link:not([data-tab="dashboard"]){display:none!important}
  .sidebar{display:flex;justify-content:center;padding:7px 9px}
  .sidebar .side-link[data-tab="dashboard"]{flex:0 0 auto;width:100%;max-width:170px;min-height:40px;font-size:13px}
- .dashboard-actions{gap:7px;margin:13px 0 6px}
- .dashboard-action{min-height:94px;padding:10px 5px;border-radius:14px;font-size:12px;gap:7px}
+ .dashboard-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}
+ .dashboard-action{min-height:88px;padding:8px 3px;border-radius:13px;font-size:11px;gap:6px}
  .dashboard-action .action-icon{font-size:25px}
  .patients-hub-actions{gap:9px}
  .hub-action{min-height:125px;padding:12px 7px}
@@ -224,7 +225,7 @@ header{display:none}
  .hub-action small{font-size:10px;text-align:center}
 }
 @media(max-width:380px){
- .dashboard-actions{gap:5px}
+ .dashboard-actions{gap:4px}
  .dashboard-action{font-size:11px;min-height:88px;padding:8px 3px}
  .dashboard-action .action-icon{font-size:22px}
 }
@@ -261,15 +262,16 @@ header{display:none}
   <div class="dash-stat review-today"><div><div class="dash-stat-label">مراجعات اليوم</div><div class="dash-stat-value" id="statTodayReviews">0</div></div><div class="dash-stat-icon">↻</div></div>
   <div class="dash-stat future"><div><div class="dash-stat-label">مراجعات قادمة</div><div class="dash-stat-value" id="statReviews">0</div></div><div class="dash-stat-icon">▣</div></div>
  </div>
+ <div class="dashboard-actions" aria-label="التنقل والعمليات الرئيسية">
+  <button type="button" class="dashboard-action home-action" data-tab="dashboard"><span class="action-icon">⌂</span><span>الرئيسية</span></button>
+  <button type="button" class="dashboard-action new-patient" data-tab="visit"><span class="action-icon">＋</span><span>مريض جديد</span></button>
+  <button type="button" class="dashboard-action previous-patients" data-tab="patientsHub"><span class="action-icon">▦</span><span>المرضى السابقون</span></button>
+  <button type="button" class="dashboard-action backup-action" data-tab="backup"><span class="action-icon">⤓</span><span>النسخ الاحتياطي</span></button>
+ </div>
  <div class="calendar-shell">
   <div class="calendar-toolbar"><div class="calendar-month"><button id="monthPrev" type="button" aria-label="الشهر السابق">‹</button><span id="monthTitle">الشهر</span><button id="monthNext" type="button" aria-label="الشهر التالي">›</button></div><button class="calendar-today" id="calendarToday" type="button">عرض اليوم الحالي</button></div>
   <div id="calendarGrid" class="calendar-grid" aria-label="التقويم الشهري"></div>
   <div class="calendar-footer"><div class="calendar-legend"><span class="legend-item"><i class="legend-dot exam"></i> موعد كشف</span><span class="legend-item"><i class="legend-dot review"></i> موعد مراجعة</span><span class="legend-item"><i class="legend-dot overdue"></i> مراجعة متأخرة</span></div><span class="muted" id="calendarHint">اضغط على اسم المريض لفتح الزيارة</span></div>
- </div>
- <div class="dashboard-actions" aria-label="العمليات الرئيسية">
-  <button type="button" class="dashboard-action new-patient" data-tab="visit"><span class="action-icon">＋</span><span>مريض جديد</span></button>
-  <button type="button" class="dashboard-action previous-patients" data-tab="patientsHub"><span class="action-icon">▦</span><span>المرضى السابقون</span></button>
-  <button type="button" class="dashboard-action backup-action" data-tab="backup"><span class="action-icon">⤓</span><span>النسخ الاحتياطي</span></button>
  </div>
 </section>
 <section id="patientsHub" class="card panel hidden">
