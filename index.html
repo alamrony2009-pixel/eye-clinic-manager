@@ -198,6 +198,37 @@ header{display:none}
   .calendar-today{font-size:10px;padding:6px 7px}
 }
 
+/* Approved dashboard shortcuts and previous-patients page */
+.dashboard-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 8px}
+.dashboard-action{min-width:0;min-height:112px;margin:0;padding:16px 10px;border:1px solid #dce9e1;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:800;box-shadow:0 5px 16px #24483e10;white-space:normal}
+.dashboard-action .action-icon,.hub-action .action-icon{font-size:29px;line-height:1}
+.dashboard-action.new-patient{background:linear-gradient(145deg,#e9f6ee,#d8eee1);color:#245747;border-color:#c5e1d0}
+.dashboard-action.previous-patients{background:linear-gradient(145deg,#f0e9fb,#e4d9f5);color:#59417e;border-color:#d5c5ed}
+.dashboard-action.backup-action{background:linear-gradient(145deg,#fff4df,#ffe5b7);color:#875719;border-color:#f1d39d}
+.dashboard-action:hover{filter:brightness(.98);transform:translateY(-2px)}
+.patients-hub-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+.hub-action{min-height:150px;margin:0;padding:18px 12px;background:linear-gradient(145deg,#f4faf6,#e8f3ec);border:1px solid #d5e7db;border-radius:17px;color:#285747;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;white-space:normal}
+.hub-action span:not(.action-icon){font-size:17px}
+.hub-action small{font-size:12px;font-weight:400;color:#718078}
+.hub-back{margin-top:4px}
+@media(max-width:680px){
+ .sidebar .side-link:not([data-tab="dashboard"]){display:none!important}
+ .sidebar{display:flex;justify-content:center;padding:7px 9px}
+ .sidebar .side-link[data-tab="dashboard"]{flex:0 0 auto;width:100%;max-width:170px;min-height:40px;font-size:13px}
+ .dashboard-actions{gap:7px;margin:13px 0 6px}
+ .dashboard-action{min-height:94px;padding:10px 5px;border-radius:14px;font-size:12px;gap:7px}
+ .dashboard-action .action-icon{font-size:25px}
+ .patients-hub-actions{gap:9px}
+ .hub-action{min-height:125px;padding:12px 7px}
+ .hub-action span:not(.action-icon){font-size:14px}
+ .hub-action small{font-size:10px;text-align:center}
+}
+@media(max-width:380px){
+ .dashboard-actions{gap:5px}
+ .dashboard-action{font-size:11px;min-height:88px;padding:8px 3px}
+ .dashboard-action .action-icon{font-size:22px}
+}
+
 </style>
 </head>
 <body>
@@ -213,8 +244,8 @@ header{display:none}
 <aside class="sidebar">
   <div class="side-brand"><span class="brand-mark" aria-label="شعار العين"><svg viewBox="0 0 64 64" role="img" aria-label="رمز عين"><path d="M5 32S15 15 32 15s27 17 27 17S49 49 32 49 5 32 5 32Z" fill="none" stroke="#216b5b" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="11" fill="#d7ebe0" stroke="#216b5b" stroke-width="3"/><circle cx="32" cy="32" r="5" fill="#216b5b"/><path d="M36 23l3-5" stroke="#78a98d" stroke-width="3" stroke-linecap="round"/></svg></span></div>
   <button class="side-link active" data-tab="dashboard"><span>⌂</span> الرئيسية</button>
-  <button class="side-link" data-tab="visit"><span>＋</span> مريض / زيارة جديدة</button>
-  <button class="side-link" data-tab="patients"><span>▦</span> المرضى السابقون</button>
+  <button class="side-link" data-tab="visit"><span>＋</span> مريض جديد</button>
+  <button class="side-link" data-tab="patientsHub"><span>▦</span> المرضى السابقون</button>
   <button class="side-link" data-tab="appointments"><span>▣</span> المراجعات والمواعيد</button>
   <button class="side-link" data-tab="backup"><span>⤓</span> النسخ الاحتياطي</button>
   <div class="side-foot">نظام سجلات عيادة العيون</div>
@@ -235,6 +266,20 @@ header{display:none}
   <div id="calendarGrid" class="calendar-grid" aria-label="التقويم الشهري"></div>
   <div class="calendar-footer"><div class="calendar-legend"><span class="legend-item"><i class="legend-dot exam"></i> موعد كشف</span><span class="legend-item"><i class="legend-dot review"></i> موعد مراجعة</span><span class="legend-item"><i class="legend-dot overdue"></i> مراجعة متأخرة</span></div><span class="muted" id="calendarHint">اضغط على اسم المريض لفتح الزيارة</span></div>
  </div>
+ <div class="dashboard-actions" aria-label="العمليات الرئيسية">
+  <button type="button" class="dashboard-action new-patient" data-tab="visit"><span class="action-icon">＋</span><span>مريض جديد</span></button>
+  <button type="button" class="dashboard-action previous-patients" data-tab="patientsHub"><span class="action-icon">▦</span><span>المرضى السابقون</span></button>
+  <button type="button" class="dashboard-action backup-action" data-tab="backup"><span class="action-icon">⤓</span><span>النسخ الاحتياطي</span></button>
+ </div>
+</section>
+<section id="patientsHub" class="card panel hidden">
+ <h3>المرضى السابقون</h3>
+ <p class="muted">اختر القسم الذي تريد فتحه.</p>
+ <div class="patients-hub-actions">
+  <button type="button" class="hub-action" data-tab="patients"><span class="action-icon">▦</span><span>سجل المرضى</span><small>ملفات المرضى وبيانات زياراتهم</small></button>
+  <button type="button" class="hub-action" data-tab="appointments"><span class="action-icon">▣</span><span>المراجعات والمواعيد</span><small>متابعة المواعيد والمراجعات المسجلة</small></button>
+ </div>
+ <button type="button" class="alt hub-back" data-tab="dashboard">العودة إلى الرئيسية</button>
 </section>
 <section id="patients" class="card panel hidden"><h3>ملفات المرضى</h3>
 <div class="grid"><div class="field" id="activeSearchField"><label>بحث في المرضى النشطين</label><input id="search" placeholder="الاسم أو الرقم التعريفي أو الهاتف..."></div>
@@ -495,7 +540,7 @@ function tab(id){
  const archived=$("filter").value==="archived";
  $("activeSearchField").classList.toggle("hidden",archived);
  $("archivedSearchField").classList.toggle("hidden",!archived);
- $("pageHeading").textContent=id==="dashboard"?"الرئيسية":id==="visit"?"مريض / زيارة جديدة":id==="appointments"?"المراجعات والمواعيد":id==="backup"?"النسخ الاحتياطي":archived?"المرضى السابقون":"ملفات المرضى";
+ $("pageHeading").textContent=id==="dashboard"?"الرئيسية":id==="visit"?"مريض جديد":id==="patientsHub"?"المرضى السابقون":id==="appointments"?"المراجعات والمواعيد":id==="backup"?"النسخ الاحتياطي":archived?"المرضى السابقون":"سجل المرضى";
  document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("hidden",x.id!==target));
  document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));
  if(target==="patients")renderPatients();
