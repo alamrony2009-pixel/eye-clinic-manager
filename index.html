@@ -57,7 +57,7 @@ header{display:none}
 .welcome-row{display:none}
 #syncStatus{margin:0 0 14px!important;padding:8px 13px;font-size:12px}
 #dashboard{padding:0;border:0;background:transparent;box-shadow:none}
-.dash-topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 8px 16px;margin-bottom:14px;border-bottom:1px solid #e7efeb}
+.dash-topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 8px 16px;margin-bottom:14px;border-bottom:1px solid #e7efeb;position:relative}
 .dash-user{display:flex;align-items:center;gap:12px;color:#25483d;font-weight:700}
 .dash-avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#e1eee7;color:#1e6651;font-size:21px;border:2px solid #fff;box-shadow:0 2px 10px #315b5018}
 .dash-user small{display:block;color:#75877e;font-size:11px;font-weight:400}
@@ -99,6 +99,10 @@ header{display:none}
 .brand-mark svg{width:48px;height:48px;display:block}
 .dash-avatar{font-size:0;overflow:hidden;background:linear-gradient(145deg,#e7f4ee,#d3e9df)}
 .dash-avatar svg{width:31px;height:31px;display:block}
+.dash-avatar{padding:0;cursor:pointer}
+.dash-avatar:focus-visible{outline:3px solid #8bbba0;outline-offset:3px}
+.profile-menu{position:absolute;z-index:30;right:0;top:calc(100% - 5px);padding:7px;background:#fff;border:1px solid #dce9e1;border-radius:13px;box-shadow:0 10px 28px #173f3520;min-width:145px}
+.profile-menu button{width:100%;margin:0;padding:10px 14px;background:#f8eeec;color:#9c3e37;border:0;border-radius:9px;box-shadow:none;font-weight:800}
 /* Decorative page headers for all secondary sections */
 .panel:not(#dashboard)>h3,.panel:not(#dashboard) .card>h3{
  position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:12px;
@@ -213,14 +217,13 @@ header{display:none}
   <button class="side-link" data-tab="patients"><span>▦</span> المرضى السابقون</button>
   <button class="side-link" data-tab="appointments"><span>▣</span> المراجعات والمواعيد</button>
   <button class="side-link" data-tab="backup"><span>⤓</span> النسخ الاحتياطي</button>
-  <div class="side-link side-role-label" id="sideRoleLabel" aria-live="polite"><span>●</span> المساعد</div>
   <div class="side-foot">نظام سجلات عيادة العيون</div>
 </aside>
 <div class="workspace">
 <div class="welcome-row"><div><div class="welcome-kicker">مرحباً بك في</div><h1 id="pageHeading">الرئيسية</h1><p>إدارة ملفات المرضى والزيارات والمراجعات من مكان واحد.</p></div><div class="welcome-symbol">✚</div></div>
 <div id="syncStatus" class="msg">جارٍ التحقق من الاتصال...</div>
 <section id="dashboard" class="panel">
- <div class="dash-topbar"><div class="dash-user"><div class="dash-avatar" aria-label="شعار العيون"><svg viewBox="0 0 48 48" role="img" aria-label="عين"><path d="M3 24S11 10 24 10s21 14 21 14-8 14-21 14S3 24 3 24Z" fill="none" stroke="#216b5b" stroke-width="3"/><circle cx="24" cy="24" r="9" fill="#cfe7da" stroke="#216b5b" stroke-width="2.5"/><circle cx="24" cy="24" r="4" fill="#216b5b"/></svg></div><div><span id="dashUserName">حساب الطبيب</span><small id="dashUserRole">طبيب العيون</small></div></div><button class="dash-notice" type="button" title="التنبيهات" onclick="document.querySelector('[data-tab=appointments]').click()">♟</button></div>
+ <div class="dash-topbar"><div class="dash-user"><button id="profileMenuBtn" class="dash-avatar" type="button" aria-label="خيارات الحساب" aria-expanded="false" title="خيارات الحساب"><svg viewBox="0 0 48 48" role="img" aria-label="عين"><path d="M3 24S11 10 24 10s21 14 21 14-8 14-21 14S3 24 3 24Z" fill="none" stroke="#216b5b" stroke-width="3"/><circle cx="24" cy="24" r="9" fill="#cfe7da" stroke="#216b5b" stroke-width="2.5"/><circle cx="24" cy="24" r="4" fill="#216b5b"/></svg></button><div><span id="dashUserName">حساب الطبيب</span><small id="dashUserRole">طبيب العيون</small></div></div><div id="profileMenu" class="profile-menu hidden"><button id="dashLogoutAction" type="button">تسجيل الخروج</button></div><button class="dash-notice" type="button" title="التنبيهات" onclick="document.querySelector('[data-tab=appointments]').click()">♟</button></div>
  <div class="dash-summary">
   <div class="dash-stat total"><div><div class="dash-stat-label">مجموع المرضى</div><div class="dash-stat-value" id="statPatients">0</div></div><div class="dash-stat-icon">✓</div></div>
   <div class="dash-stat today"><div><div class="dash-stat-label">كشف اليوم</div><div class="dash-stat-value" id="statToday">0</div></div><div class="dash-stat-icon">◉</div></div>
@@ -531,11 +534,15 @@ $("search").oninput=renderPatients;$("archivedSearch").oninput=renderPatients;$(
 $("exportBtn").onclick=async()=>{const data={schemaVersion:2,exportedAt:new Date().toISOString(),patients:await allLocal()};const blob=new Blob([JSON.stringify(data)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="eye-clinic-backup-"+today()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);say("backupMsg","تم إنشاء النسخة الاحتياطية لهذا الجهاز.")};
 $("importBtn").onclick=async()=>{const f=$("importFile").files[0];if(!f)return say("backupMsg","اختر ملف النسخة الاحتياطية أولاً.",true);try{const data=JSON.parse(await f.text());if(!Array.isArray(data.patients))throw Error("تنسيق الملف غير صحيح.");for(const p of data.patients){if(!p.patientCode)continue;const old=(await allLocal()).find(x=>x.patientCode===p.patientCode);if(!old||new Date(p.updatedAt||0)>new Date(old.updatedAt||0)){p._pending=true;p._pendingAction="restore_backup";await putLocal(p)}}await refresh();say("backupMsg","تم استيراد البيانات محلياً؛ راجع حالة المزامنة والتعارضات.")}catch(e){say("backupMsg","فشل الاستيراد: "+e.message,true)}};
 $("loginForm").onsubmit=async e=>{e.preventDefault();try{const persistence=$("rememberLogin").checked?browserLocalPersistence:browserSessionPersistence;await setPersistence(auth,persistence);await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("password").value="";say("loginMsg",$("rememberLogin").checked?"تم تسجيل الدخول وسيبقى الحساب مسجلاً على هذا الجهاز.":"تم تسجيل الدخول لهذه الجلسة فقط.")}catch(err){say("loginMsg","تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.",true)}};
-$("logout").onclick=()=>signOut(auth);window.addEventListener("online",()=>syncNow().catch(e=>setStatus("تعذرت المزامنة: "+e.message,true)));
+$("logout").onclick=()=>signOut(auth);
+$("profileMenuBtn").onclick=()=>{const menu=$("profileMenu");const opening=menu.classList.contains("hidden");menu.classList.toggle("hidden",!opening);$("profileMenuBtn").setAttribute("aria-expanded",String(opening))};
+$("dashLogoutAction").onclick=()=>{$("profileMenu").classList.add("hidden");$("profileMenuBtn").setAttribute("aria-expanded","false");signOut(auth)};
+document.addEventListener("click",e=>{if(!e.target.closest("#profileMenu")&&!e.target.closest("#profileMenuBtn")){const menu=$("profileMenu");if(menu){menu.classList.add("hidden");$("profileMenuBtn").setAttribute("aria-expanded","false")}}});
+window.addEventListener("online",()=>syncNow().catch(e=>setStatus("تعذرت المزامنة: "+e.message,true)));
 onAuthStateChanged(auth,async u=>{user=u;if(!u){role=null;$("login").classList.remove("hidden");$("app").classList.add("hidden");$("logout").classList.add("hidden");$("who").textContent="غير مسجل الدخول";return}
  role=ROLE[u.uid];if(!role){await signOut(auth);say("loginMsg","هذا الحساب غير معتمد.",true);return}
  $("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");$("who").textContent=(u.email||"")+" — "+(role==="assistant"?"المساعد":"الطبيب");
- $("dashUserName").textContent=role==="assistant"?"المساعد":"د. هبة جبريل";$("dashUserRole").textContent=role==="assistant"?"مساعد الطبيبة":"طبيبة العيون";$("sideRoleLabel").innerHTML="<span>●</span> "+(role==="assistant"?"المساعد":"الطبيبة");
+ $("dashUserName").textContent=role==="assistant"?"المساعد":"د. هبة جبريل";$("dashUserRole").textContent=role==="assistant"?"مساعد الطبيبة":"طبيبة العيون";
  try{
   // Import legacy local-only records only when the new local database is empty.
   let local=await allLocal();
