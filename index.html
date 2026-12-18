@@ -14,6 +14,13 @@ main{max-width:1100px;margin:26px auto;padding:0 16px}.card{background:#fff;bord
 h2,h3{color:var(--g);margin:0 0 15px}h3{font-size:19px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .field{margin-bottom:13px}.full{grid-column:1/-1}label{display:block;font-weight:700;font-size:14px;margin-bottom:7px;color:#385449}
 input,select,textarea{width:100%;padding:12px 13px;border:1px solid #d8e3dc;border-radius:11px;background:#fff;color:var(--txt);font:inherit;transition:border-color .18s,box-shadow .18s}
+.patient-picker{position:relative}
+.patient-options{position:absolute;z-index:30;top:calc(100% + 4px);right:0;left:0;max-height:260px;overflow:auto;background:#fff;border:1px solid #d8e3dc;border-radius:11px;box-shadow:0 10px 28px #173c3020;padding:5px}
+.patient-options.hidden{display:none!important}
+.patient-option{display:block;width:100%;margin:0;padding:11px 12px;text-align:right;background:#fff;color:var(--txt);border-radius:7px;border-bottom:1px solid #edf1ee}
+.patient-option:hover,.patient-option:focus{background:var(--light);outline:0}
+.patient-option small{display:block;color:#718078;font-size:12px;margin-top:3px}
+.patient-empty{padding:12px;color:#718078;text-align:center;font-size:13px}
 input:focus,select:focus,textarea:focus{outline:none;border-color:#6d9584;box-shadow:0 0 0 3px #315b5018}input::placeholder{color:#9aa9a0}
 textarea{min-height:85px;resize:vertical}button{border:0;border-radius:11px;padding:11px 17px;background:var(--g);color:white;font:inherit;font-weight:700;cursor:pointer;margin:3px;transition:transform .15s,background .15s,box-shadow .15s;box-shadow:0 2px 5px #315b5018}
 button:hover{background:var(--g2);transform:translateY(-1px)}button.alt{background:#eaf1ec;color:var(--g);box-shadow:none}button.alt:hover{background:#dce9e0}button.red{background:var(--red)}button:disabled{opacity:.5;cursor:not-allowed;transform:none}
@@ -30,6 +37,61 @@ button:hover{background:var(--g2);transform:translateY(-1px)}button.alt{backgrou
 .workspace .panel{border-radius:20px}.workspace #syncStatus{margin-bottom:15px}
 @media(max-width:850px){.app-layout{grid-template-columns:1fr;gap:12px;padding:0 12px;margin:14px auto}.sidebar{position:static;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:12px}.side-brand{grid-column:1/-1;padding-bottom:12px}.side-label,.side-foot{display:none}.side-link{font-size:13px;padding:10px 9px;justify-content:flex-start}.welcome-row{padding:18px}.welcome-row h1{font-size:22px}}
 @media(max-width:650px){header{padding:15px 16px}header h2{font-size:22px}main{margin:16px auto;padding:0 11px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.card{padding:15px;border-radius:15px}.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tabs button{min-width:0;padding:10px 8px}.item{align-items:flex-start}.item>div:last-child{width:100%}.item>div:last-child button{margin:3px 2px}}
+
+/* ===== Dashboard calendar matching the approved reference ===== */
+:root{--cal-blue:#dceefa;--cal-blue-ink:#15558b;--cal-green:#e0f2e6;--cal-green-ink:#176a45;--cal-orange:#ffead3;--cal-orange-ink:#9b5a12}
+body{background:#f4f8f7}
+header{display:none}
+.app-layout{max-width:1600px;margin:0 auto;padding:0;grid-template-columns:235px minmax(0,1fr);gap:0;min-height:100vh;background:#f8fbfa}
+.sidebar{grid-column:1;grid-row:1;border:0;border-radius:0;box-shadow:none;border-left:1px solid #e6eeea;background:linear-gradient(180deg,#fff 0%,#f7fbf8 100%);padding:24px 16px;min-height:100vh;top:0}
+.side-brand{justify-content:center;flex-direction:column;text-align:center;padding:8px 8px 28px;gap:7px;border:0}
+.brand-mark{width:66px;height:66px;border-radius:50%;font-size:38px;background:#e6f2eb;color:#176b55;position:relative}
+.brand-mark:after{content:'◉';position:absolute;font-size:27px;color:#176b55}
+.side-brand b{font-size:25px}.side-brand small{font-size:13px}
+.side-label{display:none}
+.side-link{font-size:15px;padding:14px 12px;min-height:51px;color:#284b41}
+.side-link span{background:transparent;font-size:20px;width:28px;height:28px}
+.side-link.active span{background:transparent;color:white}
+.side-foot{margin-top:auto;text-align:center;color:#477b68;padding:25px 8px;background:linear-gradient(140deg,#edf7f1,#dcefe5);border-radius:18px;font-size:13px}
+.workspace{grid-column:2;grid-row:1;padding:20px 24px 26px;min-width:0}
+.welcome-row{display:none}
+#syncStatus{margin:0 0 14px!important;padding:8px 13px;font-size:12px}
+#dashboard{padding:0;border:0;background:transparent;box-shadow:none}
+.dash-topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 8px 16px;margin-bottom:14px;border-bottom:1px solid #e7efeb}
+.dash-user{display:flex;align-items:center;gap:12px;color:#25483d;font-weight:700}
+.dash-avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#e1eee7;color:#1e6651;font-size:21px;border:2px solid #fff;box-shadow:0 2px 10px #315b5018}
+.dash-user small{display:block;color:#75877e;font-size:11px;font-weight:400}
+.dash-notice{width:42px;height:42px;border:0;border-radius:50%;background:#e9f3ed;color:#1c6853;font-size:21px;position:relative}
+.dash-notice:after{content:'';position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:#d94d4d;border:2px solid white}
+.dash-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0 18px}
+.dash-stat{border:1px solid #e7eee9;border-radius:18px;padding:15px 18px;min-height:98px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 16px #1b4a3510}
+.dash-stat.total{background:#eaf5ee;color:#176b49}.dash-stat.today{background:#e8f3fb;color:#1c5d91}.dash-stat.future{background:#fff5e7;color:#a76b19}
+.dash-stat-label{font-size:15px;font-weight:700}.dash-stat-value{font-size:31px;font-weight:800;line-height:1.2;margin-top:3px}.dash-stat-icon{font-size:33px;opacity:.82}
+.calendar-shell{background:#fff;border:1px solid #e5ece8;border-radius:22px;padding:17px 17px 12px;box-shadow:0 8px 28px #1d48320d}
+.calendar-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.calendar-month{display:flex;align-items:center;gap:9px;font-size:23px;font-weight:800;color:#173f35}
+.calendar-month button,.calendar-today{background:#f5f9f7;color:#214d40;border:1px solid #e3ece7;box-shadow:none;border-radius:24px;min-width:42px;padding:8px 13px}
+.calendar-today{font-weight:700}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));direction:rtl;border:1px solid #e3e9e6;border-radius:14px;overflow:hidden}
+.calendar-weekday{background:#216b5b;color:white;text-align:center;padding:12px 4px;font-weight:700;font-size:15px;border-left:1px solid #ffffff25}
+.calendar-day{min-width:0;min-height:108px;padding:7px 7px 8px;border-left:1px solid #e2e8e5;border-top:1px solid #e2e8e5;background:#fff;position:relative;cursor:pointer;transition:background .15s}
+.calendar-day:hover{background:#f6faf7}.calendar-day.other-month{background:#fafbfa;color:#a9b2ad}.calendar-day.today{background:#f0f8f3;box-shadow:inset 0 0 0 2px #2d8b66}
+.calendar-day.selected{background:#e7f3ed}.calendar-day-number{font-size:17px;font-weight:800;color:#1c3942;text-align:right;margin-bottom:5px}
+.calendar-day.today .calendar-day-number{background:#216b53;color:white;margin:-7px -7px 6px;padding:5px 8px;border-radius:0 0 0 9px}
+.calendar-events{display:flex;flex-direction:column;gap:5px}
+.calendar-event{width:100%;margin:0;padding:6px 7px;border-radius:12px;text-align:right;display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.35;box-shadow:none;white-space:normal;overflow-wrap:anywhere}
+.calendar-event.exam{background:var(--cal-blue);color:var(--cal-blue-ink)}.calendar-event.review{background:var(--cal-green);color:var(--cal-green-ink)}.calendar-event.overdue{background:var(--cal-orange);color:var(--cal-orange-ink)}
+.calendar-event .event-icon{font-size:15px;flex:0 0 auto}.calendar-event:hover{filter:brightness(.97);transform:none}
+.calendar-more{font-size:11px;color:#64766c;padding:1px 5px}
+.calendar-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 4px 2px}
+.calendar-legend{display:flex;gap:18px;flex-wrap:wrap;align-items:center;color:#3d544a;font-size:13px;font-weight:700}
+.legend-item{display:flex;align-items:center;gap:7px}.legend-dot{width:13px;height:13px;border-radius:50%;display:inline-block}.legend-dot.exam{background:#3492c7}.legend-dot.review{background:#258c5b}.legend-dot.overdue{background:#e6a13d}
+.calendar-empty{padding:25px;text-align:center;color:#829188}
+#patients,#visit,#appointments,#backup{margin-top:16px}
+@media(max-width:900px){.app-layout{grid-template-columns:190px minmax(0,1fr)}.workspace{padding:16px}.calendar-day{min-height:94px}.calendar-event{font-size:11px;padding:5px}}
+@media(max-width:680px){.app-layout{display:flex;flex-direction:column}.sidebar{width:100%;min-height:0;position:static;display:flex;flex-direction:row;flex-wrap:wrap;padding:10px;gap:5px;border-bottom:1px solid #e6eeea}.side-brand{display:none}.side-link{width:auto;flex:1 1 30%;justify-content:center;text-align:center;min-height:42px;padding:8px 6px;font-size:12px;gap:4px}.side-link span{display:none}.side-foot{display:none}.workspace{width:100%;padding:12px 9px 20px}.dash-summary{gap:7px}.dash-stat{padding:10px 8px;min-height:82px;border-radius:13px}.dash-stat-label{font-size:11px}.dash-stat-value{font-size:24px}.dash-stat-icon{font-size:23px}.calendar-shell{padding:9px;border-radius:15px}.calendar-month{font-size:17px}.calendar-day{min-height:75px;padding:5px 3px}.calendar-day-number{font-size:14px}.calendar-event{font-size:10px;padding:4px 3px;gap:3px;border-radius:8px}.calendar-event .event-icon{font-size:12px}.calendar-weekday{font-size:11px;padding:9px 2px}.calendar-legend{font-size:11px;gap:9px}.calendar-footer{align-items:flex-start}.calendar-toolbar{gap:6px}.calendar-today,.calendar-month button{font-size:12px;padding:7px 9px;min-width:34px}}
+@media(max-width:390px){.calendar-day{min-height:64px}.calendar-event{font-size:9px}.calendar-event .event-icon{display:none}.calendar-month{font-size:15px}}
+
 </style>
 </head>
 <body>
@@ -44,19 +106,32 @@ button:hover{background:var(--g2);transform:translateY(-1px)}button.alt{backgrou
 <div class="app-layout">
 <aside class="sidebar">
   <div class="side-brand"><span class="brand-mark">✚</span><div><b>عيادتي</b><small>إدارة عيادة العيون</small></div></div>
-  <div class="side-label">القائمة الرئيسية</div>
-  <button class="side-link active" data-tab="patients"><span>▦</span> المرضى</button>
+  <button class="side-link active" data-tab="dashboard"><span>⌂</span> الرئيسية</button>
   <button class="side-link" data-tab="visit"><span>＋</span> مريض / زيارة جديدة</button>
-  <button class="side-link" data-tab="archived"><span>◷</span> المرضى السابقون</button>
-  <div class="side-label">إدارة العيادة</div>
+  <button class="side-link" data-tab="patients"><span>▦</span> المرضى السابقون</button>
   <button class="side-link" data-tab="appointments"><span>▣</span> المراجعات والمواعيد</button>
   <button class="side-link" data-tab="backup"><span>⤓</span> النسخ الاحتياطي</button>
+  <button class="side-link" id="accountInfo" type="button"><span>●</span> معلومات الحساب</button>
+  <button class="side-link" id="logoutSide" type="button"><span>⇥</span> تسجيل الخروج</button>
   <div class="side-foot">نظام سجلات عيادة العيون</div>
 </aside>
 <div class="workspace">
-<div class="welcome-row"><div><div class="welcome-kicker">مرحباً بك في</div><h1 id="pageHeading">لوحة المرضى</h1><p>إدارة ملفات المرضى والزيارات والمراجعات من مكان واحد.</p></div><div class="welcome-symbol">✚</div></div>
+<div class="welcome-row"><div><div class="welcome-kicker">مرحباً بك في</div><h1 id="pageHeading">الرئيسية</h1><p>إدارة ملفات المرضى والزيارات والمراجعات من مكان واحد.</p></div><div class="welcome-symbol">✚</div></div>
 <div id="syncStatus" class="msg">جارٍ التحقق من الاتصال...</div>
-<section id="patients" class="card panel"><h3>ملفات المرضى</h3>
+<section id="dashboard" class="panel">
+ <div class="dash-topbar"><div class="dash-user"><div class="dash-avatar">◉</div><div><span id="dashUserName">حساب الطبيب</span><small id="dashUserRole">طبيب العيون</small></div></div><button class="dash-notice" type="button" title="التنبيهات" onclick="document.querySelector('[data-tab=appointments]').click()">♟</button></div>
+ <div class="dash-summary">
+  <div class="dash-stat total"><div><div class="dash-stat-label">مجموع المرضى</div><div class="dash-stat-value" id="statPatients">0</div></div><div class="dash-stat-icon">✓</div></div>
+  <div class="dash-stat today"><div><div class="dash-stat-label">كشف اليوم</div><div class="dash-stat-value" id="statToday">0</div></div><div class="dash-stat-icon">◉</div></div>
+  <div class="dash-stat future"><div><div class="dash-stat-label">مراجعات قادمة</div><div class="dash-stat-value" id="statReviews">0</div></div><div class="dash-stat-icon">▣</div></div>
+ </div>
+ <div class="calendar-shell">
+  <div class="calendar-toolbar"><div class="calendar-month"><button id="monthPrev" type="button" aria-label="الشهر السابق">‹</button><span id="monthTitle">الشهر</span><button id="monthNext" type="button" aria-label="الشهر التالي">›</button></div><button class="calendar-today" id="calendarToday" type="button">عرض اليوم الحالي</button></div>
+  <div id="calendarGrid" class="calendar-grid" aria-label="التقويم الشهري"></div>
+  <div class="calendar-footer"><div class="calendar-legend"><span class="legend-item"><i class="legend-dot exam"></i> موعد كشف</span><span class="legend-item"><i class="legend-dot review"></i> موعد مراجعة</span><span class="legend-item"><i class="legend-dot overdue"></i> مراجعة متأخرة</span></div><span class="muted" id="calendarHint">اضغط على اسم المريض لفتح الزيارة</span></div>
+ </div>
+</section>
+<section id="patients" class="card panel hidden"><h3>ملفات المرضى</h3>
 <div class="grid"><div class="field" id="activeSearchField"><label>بحث في المرضى النشطين</label><input id="search" placeholder="الاسم أو الرقم التعريفي أو الهاتف..."></div>
 <div class="field"><label>عرض الملفات</label><select id="filter"><option value="active">المرضى النشطون</option><option value="archived">مرضى سابقون</option></select></div>
 <div class="field full hidden" id="archivedSearchField"><label>بحث في قائمة المرضى السابقين</label><input id="archivedSearch" placeholder="ابحث عن مريض سابق بالاسم أو الرقم التعريفي أو الهاتف..."></div></div>
@@ -67,7 +142,7 @@ button:hover{background:var(--g2);transform:translateY(-1px)}button.alt{backgrou
 <div class="card"><h3 id="formTitle">بيانات المريض والزيارة</h3>
 <div class="grid">
 <div class="field"><label>نوع التسجيل</label><select id="patientMode"><option value="new">مريض جديد</option><option value="existing">مريض موجود</option></select></div>
-<div class="field full"><label>اختيار مريض موجود — اكتب هنا للبحث بالاسم أو الرقم التعريفي أو الهاتف</label><input id="patientSelect" type="search" list="patientOptions" placeholder="ابدأ بكتابة اسم المريض أو رقمه أو هاتفه..." autocomplete="off" disabled><datalist id="patientOptions"></datalist><div class="muted">اكتب داخل هذه الخانة نفسها، ثم اختر المريض من النتائج المقترحة.</div></div>
+<div class="field full"><label>اختيار مريض موجود — اكتب هنا للبحث بالاسم أو الرقم التعريفي أو الهاتف</label><div class="patient-picker"><input id="patientSelect" type="search" placeholder="ابحث بالاسم أو الرقم التعريفي أو الهاتف..." autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="patientOptions" disabled><div id="patientOptions" class="patient-options hidden" role="listbox"></div></div><div class="muted">تظهر الأسماء مرتبة أبجدياً. اكتب للبحث ثم اختر المريض من القائمة.</div></div>
 <div class="field"><label>اسم المريض *</label><input id="name" required></div><div class="field"><label>العمر</label><input id="age" type="number" min="0"></div>
 <div class="field"><label>الجنس</label><select id="gender"><option value="">اختر</option><option>ذكر</option><option>أنثى</option></select></div><div class="field"><label>الهاتف</label><input id="phone" type="tel"></div>
 <div class="field"><label>تاريخ الزيارة *</label><input id="date" type="date" required></div>
@@ -176,8 +251,64 @@ function renderPatients(){
  if(role==="assistant")acts.append(btn(p.archived?"استعادة":"أرشفة","alt",()=>toggleArchive(p)),btn("حذف نهائي","red",()=>removePatient(p)));
  el.append(info,acts);$("patientList").append(el)}
 }
-function renderAll(){renderPatients();renderAppointments();fillSelect()}
-function fillSelect(){const box=$("patientSelect"),list=$("patientOptions"),selected=activePatient?.patientCode||"";const eligible=patients.filter(p=>!p.archived&&!p._deleted&&!p._pendingDelete);list.innerHTML="";for(const p of eligible){const o=document.createElement("option");o.value=`${p.name||"بدون اسم"} — ${p.patientCode}${p.phone?" — "+p.phone:""}`;list.append(o)}if(selected){const p=eligible.find(x=>x.patientCode===selected);if(p)box.value=`${p.name||"بدون اسم"} — ${p.patientCode}${p.phone?" — "+p.phone:""}`}}
+function renderAll(){renderPatients();renderAppointments();fillSelect();renderCalendar()}
+let calendarCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+const isoDate=d=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return `${y}-${m}-${day}`};
+function calendarEvents(){const map=new Map();const add=(date,item)=>{if(!date)return;if(!map.has(date))map.set(date,[]);map.get(date).push(item)};
+ for(const p of patients){if(p.archived||p._deleted||p._pendingDelete)continue;for(const v of p.visits||[]){if(v.date)add(v.date,{p,v,type:"exam"});if(v.reviewDate)add(v.reviewDate,{p,v,type:v.reviewDate<today()?"overdue":"review"})}}
+ return map;
+}
+function openCalendarEvent(item){if(!item?.p||!item?.v)return;editVisit(item.p,item.v.visitId);}
+function renderCalendar(){
+ const grid=$("calendarGrid");if(!grid)return;
+ const active=patients.filter(p=>!p.archived&&!p._deleted&&!p._pendingDelete);
+ const todayStr=today();let examsToday=0,futureReviews=0;
+ for(const p of active)for(const v of p.visits||[]){if(v.date===todayStr)examsToday++;if(v.reviewDate&&v.reviewDate>=todayStr)futureReviews++}
+ $("statPatients").textContent=String(active.length);$("statToday").textContent=String(examsToday);$("statReviews").textContent=String(futureReviews);
+ const monthName=new Intl.DateTimeFormat("ar-LY",{month:"long",year:"numeric"}).format(calendarCursor);$("monthTitle").textContent=monthName;
+ const days=["السبت","الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"];
+ grid.innerHTML=days.map(d=>`<div class="calendar-weekday">${d}</div>`).join("");
+ const year=calendarCursor.getFullYear(),month=calendarCursor.getMonth();const first=new Date(year,month,1);const offset=(first.getDay()+1)%7;const start=new Date(year,month,1-offset);const events=calendarEvents();
+ for(let i=0;i<42;i++){
+  const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),key=isoDate(d),isCurrent=d.getMonth()===month,isToday=key===todayStr;
+  const cell=document.createElement("div");cell.className="calendar-day"+(isCurrent?"":" other-month")+(isToday?" today":"");cell.dataset.date=key;
+  const num=document.createElement("div");num.className="calendar-day-number";num.textContent=String(d.getDate());cell.append(num);
+  const list=document.createElement("div");list.className="calendar-events";
+  const items=(events.get(key)||[]).sort((a,b)=>({exam:0,review:1,overdue:2}[a.type]-{exam:0,review:1,overdue:2}[b.type]));
+  items.slice(0,3).forEach(item=>{const b=document.createElement("button");b.type="button";b.className="calendar-event "+item.type;b.title=(item.type==="exam"?"كشف: ":item.type==="overdue"?"مراجعة متأخرة: ":"مراجعة: ")+item.p.name;
+   const icon=document.createElement("span");icon.className="event-icon";icon.textContent=item.type==="exam"?"◉":"⟳";const name=document.createElement("span");name.textContent=item.p.name||"مريض";b.append(icon,name);b.addEventListener("click",e=>{e.stopPropagation();openCalendarEvent(item)});list.append(b)});
+  if(items.length>3){const more=document.createElement("div");more.className="calendar-more";more.textContent=`+${items.length-3} أخرى`;list.append(more)}
+  cell.append(list);cell.addEventListener("click",()=>{grid.querySelectorAll(".calendar-day.selected").forEach(x=>x.classList.remove("selected"));cell.classList.add("selected");$("calendarHint").textContent=new Intl.DateTimeFormat("ar-LY",{dateStyle:"full"}).format(d)});grid.append(cell);
+ }
+}
+$("monthPrev").onclick=()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()-1,1);renderCalendar()};
+$("monthNext").onclick=()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+1,1);renderCalendar()};
+$("calendarToday").onclick=()=>{const d=new Date();calendarCursor=new Date(d.getFullYear(),d.getMonth(),1);renderCalendar();const cell=$("calendarGrid").querySelector(`[data-date="${today()}"]`);if(cell)cell.classList.add("selected")};
+function patientLabel(p){return `${p.name||"بدون اسم"} — ${p.patientCode}${p.phone?" — "+p.phone:""}`}
+function eligiblePatients(){return patients.filter(p=>!p.archived&&!p._deleted&&!p._pendingDelete).sort((a,b)=>(a.name||"").localeCompare(b.name||"","ar",{sensitivity:"base"}))}
+function fillSelect(){
+ const box=$("patientSelect"),selected=activePatient?.patientCode||"";
+ const p=eligiblePatients().find(x=>x.patientCode===selected);
+ if(p)box.value=patientLabel(p);
+ renderPatientOptions();
+}
+function renderPatientOptions(){
+ const box=$("patientSelect"),list=$("patientOptions");
+ if(!box||!list)return;
+ const q=box.value.trim().toLocaleLowerCase("ar");
+ const matches=eligiblePatients().filter(p=>!q||[p.name,p.patientCode,p.phone].some(v=>String(v||"").toLocaleLowerCase("ar").includes(q)));
+ list.innerHTML="";
+ if(!matches.length){const empty=document.createElement("div");empty.className="patient-empty";empty.textContent="لا توجد نتائج مطابقة.";list.append(empty)}
+ else for(const p of matches){
+  const b=document.createElement("button");b.type="button";b.className="patient-option";b.setAttribute("role","option");
+  const name=document.createElement("span");name.textContent=p.name||"بدون اسم";
+  const meta=document.createElement("small");meta.textContent=`${p.patientCode}${p.phone?" · "+p.phone:""} · ${(p.visits||[]).length} زيارة`;
+  b.append(name,meta);b.addEventListener("click",()=>{box.value=patientLabel(p);activePatient=p;list.classList.add("hidden");box.setAttribute("aria-expanded","false");choosePatientFromSearch()});
+  list.append(b);
+ }
+ list.classList.toggle("hidden",box.disabled||document.activeElement!==box);
+ box.setAttribute("aria-expanded",String(!list.classList.contains("hidden")));
+}
 function findSelectedPatient(){const value=$("patientSelect").value.trim();return patients.find(p=>!p.archived&&!p._deleted&&!p._pendingDelete&&value===`${p.name||"بدون اسم"} — ${p.patientCode}${p.phone?" — "+p.phone:""}`)||patients.find(p=>!p.archived&&!p._deleted&&!p._pendingDelete&&value===p.patientCode)||null}
 function choosePatientFromSearch(){const p=findSelectedPatient();if(p){activePatient=p;$("name").value=p.name||"";$("age").value=p.age||"";$("gender").value=p.gender||"";$("phone").value=p.phone||"";showHistory(p)}else{activePatient=null;$("visitHistory").textContent="اختر مريضاً من النتائج لعرض زياراته."}}
 function openPatient(p){activePatient=p;$("patientMode").value="existing";$("patientSelect").disabled=false;$("patientSelect").value=`${p.name||"بدون اسم"} — ${p.patientCode}${p.phone?" — "+p.phone:""}`;$("name").value=p.name||"";$("age").value=p.age||"";$("gender").value=p.gender||"";$("phone").value=p.phone||"";showHistory(p);tab("visit")}
@@ -191,16 +322,19 @@ function tab(id){
  const archived=$("filter").value==="archived";
  $("activeSearchField").classList.toggle("hidden",archived);
  $("archivedSearchField").classList.toggle("hidden",!archived);
- $("pageHeading").textContent=id==="visit"?"مريض / زيارة جديدة":id==="appointments"?"المراجعات والمواعيد":id==="backup"?"النسخ الاحتياطي":archived?"المرضى السابقون":"لوحة المرضى";
+ $("pageHeading").textContent=id==="dashboard"?"الرئيسية":id==="visit"?"مريض / زيارة جديدة":id==="appointments"?"المراجعات والمواعيد":id==="backup"?"النسخ الاحتياطي":archived?"المرضى السابقون":"ملفات المرضى";
  document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("hidden",x.id!==target));
  document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));
  if(target==="patients")renderPatients();
+ if(target==="dashboard")renderCalendar();
 }
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 $("date").value=today();$("location").onchange=()=> $("litField").classList.toggle("hidden",$("location").value!=="عيادة ليتوريا");
-$("patientMode").onchange=()=>{const ex=$("patientMode").value==="existing";$("patientSelect").disabled=!ex;if(!ex){activePatient=null;$("patientSelect").value="";$("name").value="";$("age").value="";$("gender").value="";$("phone").value="";$("visitHistory").textContent="اختر مريضاً لعرض زياراته."}};
-$("patientSelect").oninput=choosePatientFromSearch;
-$("patientSelect").onchange=choosePatientFromSearch;
+$("patientMode").onchange=()=>{const ex=$("patientMode").value==="existing";$("patientSelect").disabled=!ex;if(!ex){activePatient=null;$("patientSelect").value="";$("patientOptions").classList.add("hidden");$("patientSelect").setAttribute("aria-expanded","false");$("name").value="";$("age").value="";$("gender").value="";$("phone").value="";$("visitHistory").textContent="اختر مريضاً لعرض زياراته."}else{renderPatientOptions();$("patientSelect").focus()}};
+$("patientSelect").onfocus=renderPatientOptions;
+$("patientSelect").oninput=()=>{activePatient=null;renderPatientOptions()};
+$("patientSelect").onkeydown=e=>{if(e.key==="Escape"){$("patientOptions").classList.add("hidden");$("patientSelect").setAttribute("aria-expanded","false")}};
+document.addEventListener("click",e=>{if(!e.target.closest(".patient-picker")){$("patientOptions").classList.add("hidden");$("patientSelect").setAttribute("aria-expanded","false")}});
 $("visitForm").onsubmit=async e=>{e.preventDefault();if(!user)return;try{
  let p=activePatient;if($("patientMode").value==="existing"){p=findSelectedPatient();if(!p)throw Error("اكتب اسم المريض أو رقمه ثم اختره من الاقتراحات.");if(p.archived)throw Error("الملف مؤرشف.")}else if(!p){p={patientCode:"EYE-"+uid().replaceAll("-","").slice(0,10).toUpperCase(),name:$("name").value.trim(),age:$("age").value,gender:$("gender").value,phone:$("phone").value,visits:[],archived:false,createdAt:new Date().toISOString(),createdBy:user.uid};}
  p.name=$("name").value.trim();p.age=$("age").value;p.gender=$("gender").value;p.phone=$("phone").value;
@@ -227,17 +361,18 @@ $("search").oninput=renderPatients;$("archivedSearch").oninput=renderPatients;$(
 $("exportBtn").onclick=async()=>{const data={schemaVersion:2,exportedAt:new Date().toISOString(),patients:await allLocal()};const blob=new Blob([JSON.stringify(data)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="eye-clinic-backup-"+today()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);say("backupMsg","تم إنشاء النسخة الاحتياطية لهذا الجهاز.")};
 $("importBtn").onclick=async()=>{const f=$("importFile").files[0];if(!f)return say("backupMsg","اختر ملف النسخة الاحتياطية أولاً.",true);try{const data=JSON.parse(await f.text());if(!Array.isArray(data.patients))throw Error("تنسيق الملف غير صحيح.");for(const p of data.patients){if(!p.patientCode)continue;const old=(await allLocal()).find(x=>x.patientCode===p.patientCode);if(!old||new Date(p.updatedAt||0)>new Date(old.updatedAt||0)){p._pending=true;p._pendingAction="restore_backup";await putLocal(p)}}await refresh();say("backupMsg","تم استيراد البيانات محلياً؛ راجع حالة المزامنة والتعارضات.")}catch(e){say("backupMsg","فشل الاستيراد: "+e.message,true)}};
 $("loginForm").onsubmit=async e=>{e.preventDefault();try{const persistence=$("rememberLogin").checked?browserLocalPersistence:browserSessionPersistence;await setPersistence(auth,persistence);await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("password").value="";say("loginMsg",$("rememberLogin").checked?"تم تسجيل الدخول وسيبقى الحساب مسجلاً على هذا الجهاز.":"تم تسجيل الدخول لهذه الجلسة فقط.")}catch(err){say("loginMsg","تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.",true)}};
-$("logout").onclick=()=>signOut(auth);window.addEventListener("online",()=>syncNow().catch(e=>setStatus("تعذرت المزامنة: "+e.message,true)));
+$("logout").onclick=()=>signOut(auth);$("logoutSide").onclick=()=>signOut(auth);$("accountInfo").onclick=()=>alert("الحساب: "+(user?.email||"")+"\nالدور: "+(role==="assistant"?"مساعد الطبيب":"طبيب العيون"));window.addEventListener("online",()=>syncNow().catch(e=>setStatus("تعذرت المزامنة: "+e.message,true)));
 onAuthStateChanged(auth,async u=>{user=u;if(!u){role=null;$("login").classList.remove("hidden");$("app").classList.add("hidden");$("logout").classList.add("hidden");$("who").textContent="غير مسجل الدخول";return}
  role=ROLE[u.uid];if(!role){await signOut(auth);say("loginMsg","هذا الحساب غير معتمد.",true);return}
  $("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");$("who").textContent=(u.email||"")+" — "+(role==="assistant"?"المساعد":"الطبيب");
+ $("dashUserName").textContent=(u.displayName||u.email||"حساب العيادة").split("@")[0];$("dashUserRole").textContent=role==="assistant"?"مساعد الطبيب":"طبيب العيون";
  try{
   // Import legacy local-only records only when the new local database is empty.
   let local=await allLocal();
   if(!local.length){const legacy=JSON.parse(localStorage.getItem("eyeClinicDemo")||"[]");for(const old of legacy)await putLocal({...old,patientCode:old.patientCode||old.id||("EYE-"+uid().slice(0,8).toUpperCase()),_pending:true,archived:false})}
   // Cloud document IDs are discovered from the collection; never assume doc ID == Patient ID.
   if(navigator.onLine){const snap=await getDocs(collection(db,"patients"));for(const d of snap.docs){const x=d.data(),code=x.patientCode||d.id;const found=(await allLocal()).find(p=>p.patientCode===code);if(found){found.firestoreId=d.id;if(!found._pending)found._baseUpdatedAt=stampValue(x.updatedAt);await putLocal(found)}}}
-  await refresh();
+  await refresh();tab("dashboard");
  }catch(e){setStatus("تعذر تحميل بعض البيانات: "+e.message,true)}
 });
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.warn));
